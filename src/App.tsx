@@ -143,6 +143,7 @@ function ProjectFeature({ project, primary }: { project: Project; primary: boole
           </ul>
           <div className="project-links">
             <ExternalLink href={project.liveUrl} className="button button-primary">Open live app<Icon name="arrow-up-right" /></ExternalLink>
+            {project.secondaryLive && <ExternalLink href={project.secondaryLive.url} className="text-link">{project.secondaryLive.label}<Icon name="arrow-up-right" /></ExternalLink>}
             {project.sourceUrl && <ExternalLink href={project.sourceUrl} className="text-link"><Icon name="code" />View source</ExternalLink>}
           </div>
           {project.liveNote && <p className="project-note">{project.liveNote}</p>}

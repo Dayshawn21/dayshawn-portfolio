@@ -30,6 +30,7 @@ export interface Project {
   role: string;
   technologies: string[];
   liveUrl: string;
+  secondaryLive?: { label: string; url: string };
   sourceUrl?: string;
   explanationUrl?: string;
   liveNote?: string;
@@ -44,7 +45,7 @@ export const projects: Project[] = [
   {
     id: 'lineform',
     name: 'Lineform',
-    tagline: 'Tennis, NFL, NBA & NHL research platform',
+    tagline: 'Tennis, NFL, NBA, NHL & soccer research platform',
     boardTag: 'Full stack',
     summary:
       'A sports analytics and research platform that brings schedules, statistics, market odds, and model evaluation into one place.',
@@ -73,7 +74,7 @@ export const projects: Project[] = [
         icon: 'calendar',
         heading: 'Collect on a schedule.',
         description:
-          'Seventeen scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, and the NHL.',
+          'Twenty-five scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, the NHL, and soccer, and a daily check flags any feed that has gone stale.',
       },
       {
         name: 'Unify',
@@ -89,7 +90,7 @@ export const projects: Project[] = [
         icon: 'model',
         heading: 'Compare predictions with the market.',
         description:
-          'Models produce win probabilities and stat projections. Sportsbook odds are adjusted to remove the bookmaker’s margin, creating a fair market probability for comparison.',
+          'Models produce win probabilities and stat projections. Sportsbook odds are adjusted to remove the bookmaker’s margin, including three-way markets with a draw for soccer, creating a fair market probability for comparison.',
       },
       {
         name: 'Evaluate',
@@ -105,7 +106,7 @@ export const projects: Project[] = [
         icon: 'screen',
         heading: 'Make the system understandable.',
         description:
-          'A typed API connects the backend to a React interface with TanStack Query caching. Visitors can explore upcoming events, match analysis, and each model’s track record.',
+          'A typed API connects the backend to a React interface with TanStack Query caching. Visitors can explore upcoming events, match analysis, and each model’s track record, and save prop lines to a Watchlist that flags when a line moves.',
       },
     ],
     decisions: [
@@ -118,19 +119,19 @@ export const projects: Project[] = [
       {
         area: 'Data quality',
         description:
-          'I built the FastAPI backend and a 50-migration PostgreSQL schema alongside the React client. Shared player and event identities make providers comparable, and about 5,600 automated tests run in CI.',
+          'I built the FastAPI backend and a 58-migration PostgreSQL schema alongside the React client. Shared player and event identities make providers comparable, and about 8,700 automated tests run in CI.',
         lesson: 'Collecting data is only the beginning. Keeping it coherent is part of the product.',
       },
       {
         area: 'Model evaluation',
         description:
-          'I validated every model on held-out seasons, including 12,068 tennis matches, under evaluation rules written before the data was read. The app withholds predictions when the evidence does not support them.',
+          'I validated every model on held-out seasons, including 12,068 tennis matches, under evaluation rules written before the data was read. The app withholds predictions when the evidence does not support them, so soccer shows market odds only: its team-strength model failed that test, and no predictions are served.',
         lesson: 'An honest model track record is more useful than an impressive-looking prediction.',
       },
       {
         area: 'AI assistant',
         description:
-          'Ask Lineform answers questions about the app’s data in plain English. I wrote its Claude tool loop by hand, and a 30-question evaluation checks that every number in an answer comes from the app’s own data.',
+          'Ask Lineform answers questions about the app’s data in plain English. I wrote its Claude tool loop by hand, and a 30-question evaluation checks that every number in an answer comes from the app’s own data. A pgvector doc search is built and evaluated on its own question set, but is not enabled in the live app.',
         lesson: 'An assistant is only as trustworthy as the data it is allowed to quote.',
       },
     ],
@@ -139,12 +140,13 @@ export const projects: Project[] = [
     id: 'front-desk-board',
     name: 'Front Desk Board',
     tagline: 'Dental front desk scheduling demo',
-    boardTag: 'Frontend',
+    boardTag: 'Full stack',
     summary:
-      'A scheduling board for the front desk of a fictional dental office: chairs as columns, patients moving from check-in to checkout, and double-bookings flagged.',
+      'A scheduling board for the front desk of a fictional dental office: chairs as columns, patients moving from check-in to checkout billing, and double-bookings flagged. A C# API enforces the same rules on a real server.',
     role: 'Independent project · invented data only',
-    technologies: ['React', 'TypeScript', 'TanStack Query', 'Tailwind', 'Claude API', 'Vitest', 'Playwright'],
+    technologies: ['React', 'TypeScript', 'TanStack Query', 'C#', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Claude API', 'Playwright'],
     liveUrl: 'https://front-desk-board.vercel.app/',
+    secondaryLive: { label: 'Live demo on the C# API', url: 'https://front-desk-board-csharp.vercel.app/' },
     sourceUrl: 'https://github.com/Dayshawn21/front-desk-board',
     explanationUrl: 'https://github.com/Dayshawn21/front-desk-board/blob/main/docs/TOUR.md',
     thumbnail: { src: '/thumb-front-desk-board.jpg', smallSrc: '/thumb-front-desk-board-640.jpg', width: 920, height: 486 },
@@ -171,6 +173,12 @@ export const projects: Project[] = [
         description:
           'The status workflow, role permissions, overlap detection, and open-slot finder are pure functions with no React in them, built test-first. Times are the practice’s wall-clock strings, not Date objects, so results never shift with the viewer’s timezone.',
         lesson: 'Rules that live outside the components are easier to test and harder to break.',
+      },
+      {
+        area: 'C# API',
+        description:
+          'An ASP.NET Core API with EF Core enforces the same permissions, workflow steps, and double-booking rules on every request. Each visit carries a version, so a stale save gets a 409, and 250 xUnit tests run against both SQLite and PostgreSQL.',
+        lesson: 'Hiding a button is a hint. The server is where a rule actually holds.',
       },
       {
         area: 'AI booking assist',
