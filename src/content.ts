@@ -194,6 +194,57 @@ export const projects: Project[] = [
       },
     ],
   },
+  {
+    id: 'claim-denial-helper',
+    name: 'Claim Denial Helper',
+    tagline: 'Medicare claim denial review tool',
+    boardTag: 'Full stack',
+    summary:
+      'A review tool built to help billing staff decide whether to correct a denied Medicare claim, gather documentation, or appeal. It shows the policy and record evidence behind each decision and drafts an appeal for a person to review.',
+    role: 'Independent project · synthetic data only',
+    technologies: ['Next.js', 'React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
+    liveUrl: 'https://claim-denial-helper.vercel.app/',
+    sourceUrl: 'https://github.com/Dayshawn21/claim-denial-helper',
+    liveNote: 'The public demo replays saved runs, each labeled with its model, effort, and cost. Nothing in it calls the model.',
+    thumbnail: { src: '/thumb-claim-denial-helper.jpg', smallSrc: '/thumb-claim-denial-helper-640.jpg', width: 920, height: 590 },
+    caseStudyIntroduction: 'Every patient and case is synthetic, and the scope is one payer and one coverage policy. These are a few of the decisions behind the app.',
+    screenshot: {
+      src: '/claim-denial-helper.jpg',
+      mobileSrc: '/claim-denial-helper-mobile.jpg',
+      alt: 'A saved Claim Denial Helper run for a synthetic lumbar injection claim denied CO-50: the decision card shows Appeal as the chosen step out of correct, gather documentation, or appeal, beside a redetermination deadline of January 25, 2027 with each step of the date calculation listed.',
+      width: 1200,
+      height: 750,
+      mobileWidth: 390,
+      mobileHeight: 640,
+    },
+    pipeline: [],
+    decisions: [
+      {
+        area: 'Facts in code',
+        description:
+          'The model returns an action, the policy criterion, and the record fields it relied on. Code writes every factual sentence from the stored values, and any number or date in the model’s prose that is not among the cited values blocks the draft. The check runs again at approval and at export.',
+        lesson: 'Let the model choose. Let stored data state the facts.',
+      },
+      {
+        area: 'Deadlines',
+        description:
+          'The appeal deadline is computed in code from the notice date, the Medicare manual’s 5-day mail presumption and 120-day window, and weekend and federal-holiday rollover. When a date is missing, the app names it instead of guessing.',
+        lesson: 'A date someone will act on should never come from a guess.',
+      },
+      {
+        area: 'Honest evaluation',
+        description:
+          'Thirteen labeled synthetic cases were committed before any prompt tuning and run once. The model chose the expected action in 12 and cited all the labeled evidence in 9. The one wrong decision traced to a date conflict in the case data, and it stands as scored. Thirteen cases is a small sample, and it does not measure real denials or whether appeals win.',
+        lesson: 'A small, fixed test set run once says more than a tuned one.',
+      },
+      {
+        area: 'Replay-only demo',
+        description:
+          'A public text box would invite pasted real patient records, and every call costs money. The public build replays saved runs instead; live calls run only locally, behind a flag and a daily spend cap.',
+        lesson: 'The safest public demo is one that cannot receive real data.',
+      },
+    ],
+  },
 ];
 
 export interface SideProject {
