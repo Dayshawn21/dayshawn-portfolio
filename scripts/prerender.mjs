@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { Resvg } from '@resvg/resvg-js';
 
@@ -8,7 +8,16 @@ try {
   const path = new URL('../dist/index.html', import.meta.url);
   const html = await readFile(path, 'utf8');
   if (!html.includes('<div id="root"></div>')) throw new Error('The HTML shell is missing the root placeholder.');
-  const rendered = html.replace('<div id="root"></div>', () => `<div id="root">${render()}</div>`);
+  // Preload the display face so the hero's name tiles render in it on first paint.
+  // A late swap from the wider fallback moves the whole first screen.
+  const displayFont = (await readdir(new URL('../dist/assets/', import.meta.url))).find(file => /^big-shoulders-display-latin-wght-normal-.+\.woff2$/.test(file));
+  if (!displayFont) throw new Error('The display font is missing from dist/assets.');
+  const preload = `<link rel="preload" href="/assets/${displayFont}" as="font" type="font/woff2" crossorigin>`;
+  const stylesheet = html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/);
+  if (!stylesheet) throw new Error('The HTML shell is missing its stylesheet link.');
+  const rendered = html
+    .replace(stylesheet[0], () => `${preload}\n    ${stylesheet[0]}`)
+    .replace('<div id="root"></div>', () => `<div id="root">${render()}</div>`);
   const siteOrigin = process.env.PORTFOLIO_SITE_ORIGIN?.replace(/\/$/, '');
   if (siteOrigin && !/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(siteOrigin)) {
     throw new Error('PORTFOLIO_SITE_ORIGIN must be an HTTPS origin without a path.');

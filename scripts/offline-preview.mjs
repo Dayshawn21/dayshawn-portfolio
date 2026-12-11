@@ -10,6 +10,8 @@ let html = await readFile(path.join(dist, 'index.html'), 'utf8');
 const scriptTag = html.match(/<script\b[^>]*\bsrc="([^\"]+\.js)"[^>]*><\/script>/);
 const styleTag = html.match(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^\"]+)"[^>]*>/);
 if (!scriptTag || !styleTag) throw new Error('Build the Vite application before generating an offline preview.');
+// The fonts are inlined into the CSS below, so the build's font preload has nothing to fetch here.
+html = html.replace(/\s*<link\b[^>]*\brel="preload"[^>]*\bas="font"[^>]*>/g, '');
 
 function assetPath(url) {
   const file = path.resolve(dist, `.${url}`);
