@@ -25,7 +25,6 @@ export interface Project {
   id: string;
   name: string;
   tagline: string;
-  boardTag: string;
   summary: string;
   role: string;
   technologies: string[];
@@ -46,7 +45,6 @@ export const projects: Project[] = [
     id: 'lineform',
     name: 'Lineform',
     tagline: 'Tennis, NFL, NBA, NHL & soccer research platform',
-    boardTag: 'Full stack',
     summary:
       'A sports analytics and research platform that brings schedules, statistics, market odds, and model evaluation into one place.',
     role: 'Independent full-stack development',
@@ -140,7 +138,6 @@ export const projects: Project[] = [
     id: 'front-desk-board',
     name: 'Front Desk Board',
     tagline: 'Dental front desk scheduling demo',
-    boardTag: 'Full stack',
     summary:
       'A scheduling board for the front desk of a fictional dental office: chairs as columns, patients moving from check-in to checkout billing, and double-bookings flagged. A C# API enforces the same rules on a real server.',
     role: 'Independent project · invented data only',
@@ -198,7 +195,6 @@ export const projects: Project[] = [
     id: 'claim-denial-helper',
     name: 'Claim Denial Helper',
     tagline: 'Medicare claim denial review tool',
-    boardTag: 'Full stack',
     summary:
       'A review tool built to help billing staff decide whether to correct a denied Medicare claim, gather documentation, or appeal. It shows the policy and record evidence behind each decision and drafts an appeal for a person to review.',
     role: 'Independent project · synthetic data only',
@@ -251,7 +247,6 @@ export interface SideProject {
   id: string;
   name: string;
   tagline: string;
-  boardTag: string;
   summary: string;
   technologies: string[];
   highlights: string[];

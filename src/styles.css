@@ -96,33 +96,43 @@ nav a[aria-current='location']::before { background: var(--color-lamp); }
 @media (min-width: 561px) and (min-height: 720px) {
   .intro { display: grid; align-content: center; min-height: calc(100svh - var(--header-offset)); }
 }
-.intro-board { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 40px; align-items: stretch; }
+.intro-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 h1 { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; font-family: var(--font-display); font-size: clamp(4.25rem, 9vw, 10rem); font-weight: 850; line-height: .86; text-transform: uppercase; letter-spacing: -.005em; }
 .tile { display: block; background: var(--color-enamel); color: var(--color-enamel-ink); padding: .07em .14em .02em; box-shadow: 0 0 0 5px var(--color-slot); animation: tile-drop 620ms var(--ease-out) both; }
 .tile + .tile { animation-delay: 110ms; }
 @keyframes tile-drop { from { transform: translateY(-18px); } to { transform: translateY(0); } }
 .intro-role { margin-top: 24px; font-family: var(--font-display); font-size: 27px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--color-gold); }
+.role-part { white-space: nowrap; }
 .intro-copy { margin-top: 12px; max-width: 58ch; font-size: 18px; line-height: 1.6; color: var(--color-chalk); }
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 22px; }
 .availability { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 15px; color: var(--color-chalk); }
+@media (min-width: 1101px) {
+  .intro-main { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto); column-gap: 56px; }
+  .intro-main > h1 { grid-row: 1 / -1; }
+  .intro-role { grid-area: 2 / 2; margin-top: 0; }
+  .intro-copy { grid-area: 3 / 2; }
+  .intro-actions { grid-area: 4 / 2; }
+  .availability { grid-area: 5 / 2; }
+}
 
 .now-posting { display: flex; flex-direction: column; background-color: var(--color-panel); border: 2px solid var(--color-rule); padding: 28px 30px 30px; }
 .now-posting-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: .06em; color: var(--color-chalk); }
-.board-slots { list-style: none; padding: 0; display: grid; grid-auto-rows: 1fr; gap: 12px; margin: 20px 0 0; flex: 1; }
-.board-slot { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-rows: minmax(0, 1fr) auto; height: 100%; min-height: 76px; background: var(--color-slot); border: 2px solid transparent; text-decoration: none; transition: border-color var(--duration-feedback); }
+.board-slots { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; margin: 20px 0 0; }
+.board-slot { display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--color-slot); border: 2px solid transparent; text-decoration: none; transition: border-color var(--duration-feedback); }
 .board-slot:hover { border-color: var(--color-gold); }
-.slot-thumb { grid-column: 1 / -1; position: relative; min-height: 56px; overflow: hidden; border-bottom: 2px solid var(--color-rule); background: #000; }
+.slot-thumb { position: relative; height: 150px; overflow: hidden; border-bottom: 2px solid var(--color-rule); background: #000; }
 .slot-thumb picture { display: contents; }
-@media (min-width: 1101px) {
-  .now-posting { min-height: min(640px, calc(100svh - var(--header-offset) - 120px)); }
-}
 .slot-thumb img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform var(--duration-detail) var(--ease-out); }
 .board-slot:hover .slot-thumb img { transform: scale(1.03); }
-.slot-tag { display: grid; place-items: center; padding: 4px 10px 0; text-align: center; background: var(--color-enamel); color: var(--color-enamel-ink); font-family: var(--font-display); font-size: 22px; font-weight: 850; line-height: 1; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
 .slot-text { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 18px; }
 .slot-name { font-family: var(--font-display); font-size: 25px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: .03em; color: var(--color-paint); }
 .board-slot:hover .slot-name { color: var(--color-gold); }
 .slot-tagline { font-size: 14px; line-height: 1.35; color: var(--color-chalk); }
+@media (min-width: 1101px) and (max-height: 760px) {
+  .now-posting { padding-top: 22px; }
+  .board-slots { margin-top: 14px; }
+  .slot-thumb { height: 100px; }
+}
 
 .line-score-frame { margin-top: 48px; }
 .line-score-frame + .job { margin-top: 40px; border-top: 0; padding-top: 0; }
@@ -299,14 +309,8 @@ a > svg[data-icon] { transition: transform var(--duration-feedback) var(--ease-o
 
 @media (max-width: 1100px) {
   .about-intro { grid-template-columns: 1fr; gap: 28px; }
-  .board-slots { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .board-slot { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
   .slot-thumb { height: 130px; }
-  .slot-tag { padding: 8px 10px 5px; font-size: 18px; white-space: normal; }
   .container { width: calc(100% - 64px); }
-  .intro-board { grid-template-columns: 1fr; }
-  .now-posting { display: flex; }
-  .board-slots { margin-top: 20px; grid-auto-rows: auto; width: 100%; }
   .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-heading, .section-intro, .decision, .about-intro, .job { gap: 40px; }
   .pipeline-surface { padding-inline: 26px; }
@@ -399,8 +403,7 @@ a > svg[data-icon] { transition: transform var(--duration-feedback) var(--ease-o
   .now-posting-title { font-size: 22px; }
   .board-slots { gap: 8px; margin-top: 14px; }
   .slot-thumb { display: none; }
-  .board-slot { grid-template-rows: 1fr auto; min-height: 0; }
-  .slot-tag { padding: 7px 6px 4px; font-size: 15px; }
+  .board-slot { grid-template-rows: 1fr; min-height: 0; }
   .slot-tagline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .slot-name { font-size: 19px; }
   .slot-text { justify-content: flex-start; padding: 10px 10px; }
