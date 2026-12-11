@@ -56,14 +56,14 @@ export const projects: Project[] = [
     liveNote: 'The live app can take a moment to load. If it’s unavailable, everything on this page still explains how it works.',
     caseStudyIntroduction: 'I built Lineform’s frontend, backend, and data workflows. These are a few of the decisions behind the product.',
     screenshot: {
-      src: '/lineform-how-it-works.png',
-      mobileSrc: '/lineform-how-it-works-mobile.jpg',
-      alt: 'Lineform’s top bar above the How data flows list from its How it works page: scheduled jobs collect data, providers’ names are matched, models produce probabilities, predictions are graded after events, and the web app shows each model’s track record.',
-      caption: 'How data flows, from Lineform’s public How it works page, November 2026.',
-      width: 760,
-      height: 342,
-      mobileWidth: 645,
-      mobileHeight: 708,
+      src: '/lineform-game.jpg',
+      mobileSrc: '/lineform-game-mobile.jpg',
+      alt: 'Lineform’s NBA game page for San Antonio at Boston: team records and tip-off time, a card marked Market estimate only showing the de-vigged DraftKings price, each team’s average point margin, and a caveat that NBA has no Lineform game model yet.',
+      caption: 'An NBA game page from Lineform’s public app, December 2026.',
+      width: 1200,
+      height: 522,
+      mobileWidth: 780,
+      mobileHeight: 1168,
     },
     pipeline: [
       {

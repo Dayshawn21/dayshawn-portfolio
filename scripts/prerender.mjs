@@ -2,7 +2,9 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { Resvg } from '@resvg/resvg-js';
 
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+// One-shot render: no file watcher, so locked files elsewhere in the project (such as a
+// running browser check's profile) cannot crash the build.
+const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom' });
 try {
   const { render } = await server.ssrLoadModule('/src/entry-server.tsx');
   const path = new URL('../dist/index.html', import.meta.url);
