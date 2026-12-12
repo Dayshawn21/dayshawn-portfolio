@@ -133,7 +133,7 @@ function Hero() {
           I turn complicated workflows into software people use.
         </h1>
         <p className="intro">{profile.introduction}</p>
-        <p className="seeking">Open to full-stack, forward deployed and AI engineering roles, onsite or remote.</p>
+        <p className="seeking">Open to Full-Stack, Forward Deployed and AI Engineering roles, onsite or remote.</p>
         <div className="actions">
           <a className="button primary" href="#work">
             See the projects <Icon name="arrow-down" />
@@ -289,7 +289,7 @@ function Background() {
               engineering team.
             </p>
             <p>
-              That’s why I’m looking at full-stack, forward deployed and AI engineering roles in any industry. In my independent work, I’ve gone
+              That’s why I’m looking at Full-Stack, Forward Deployed and AI Engineering roles in any industry. In my independent work, I’ve gone
               deeper into APIs, data pipelines and AI evaluation so I can follow a problem from the first
               conversation through deployment.
             </p>
@@ -495,7 +495,7 @@ export default function App({ slug }: { slug?: string }) {
             </div>
             <div>
               <p>
-                I’m open to full-stack, forward deployed and AI engineering roles, onsite or remote.
+                I’m open to Full-Stack, Forward Deployed and AI Engineering roles, onsite or remote.
               </p>
               <div className="links">
                 <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
