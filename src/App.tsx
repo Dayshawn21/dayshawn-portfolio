@@ -1,274 +1,517 @@
-import { useRef, useState } from 'react';
-import { experience, lineScore, moreProjects, profile, projects, skillGroups, type Project, type SideProject } from './content';
+import { useEffect, useRef, useState } from 'react';
+import { experience, processSteps, profile, projects, skills, type Project } from './content';
 import { Icon } from './Icons';
 import { useActiveSection } from './useActiveSection';
 
-const navigationItems = [
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'about', label: 'About' },
+const navigation = [
+  ['top', 'Home'],
+  ['work', 'Projects'],
+  ['experience', 'Experience'],
+  ['about', 'About'],
+  ['contact', 'Contact'],
 ] as const;
-const trackedSections = [...navigationItems.map(item => item.id), 'contact'];
+const sections = navigation.map(([id]) => id);
 
-function ExternalLink({ href, children, className = '' }: { href: string; children: React.ReactNode; className?: string }) {
-  return <a href={href} className={className} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens in a new tab)</span></a>;
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <Icon name="arrow-up-right" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function Resume({ compact = false }) {
+  return (
+    <a className={compact ? 'button compact' : 'button'} href={profile.resume} download>
+      <Icon name="download" />
+      {compact ? 'Resume' : 'Download Resume'}
+    </a>
+  );
+}
+
+function Header({ study }: { study: boolean }) {
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const section = useActiveSection(sections, header);
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.dataset.theme === 'dark'), []);
+  function changeTheme() {
+    const theme = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* Storage may be disabled. */
+    }
+  }
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: Event) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
+  }, [open]);
+  const home = study ? '/' : '';
+  return (
+    <header ref={header}>
+      <div className="wrap bar">
+        <a className="brand" href={`${home}#top`} onClick={() => setOpen(false)}>
+          <svg aria-hidden="true" viewBox="0 0 36 32">
+            <path
+              fill="currentColor"
+              fillRule="evenodd"
+              d="M0 3h10a13 13 0 0 1 0 26H0zm6 6v14h4a7 7 0 1 0 0-14zM21 3h15v6h-5v20h-6V9z"
+            />
+          </svg>
+          {profile.name}
+        </a>
+        <button
+          type="button"
+          className="icon menu"
+          ref={toggle}
+          aria-controls="links"
+          aria-expanded={open}
+          aria-label="Menu"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name={open ? 'close' : 'menu'} />
+        </button>
+        <nav id="links" aria-label="Primary" className={open ? 'is-open' : ''}>
+          {navigation.map(([id, label]) => (
+            <a
+              key={id}
+              href={`${home}#${id}`}
+              aria-current={(study ? id === 'work' : (section ?? 'top') === id) ? 'location' : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="tools">
+          <button
+            type="button"
+            className="icon"
+            aria-label="Dark mode"
+            aria-pressed={dark}
+            onClick={changeTheme}
+          >
+            <Icon name={dark ? 'sun' : 'moon'} />
+          </button>
+          <Resume compact />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="hero wrap" aria-labelledby="headline">
+      <div>
+        <p className="role">
+          Software engineer <span>/</span> {profile.location}
+        </p>
+        <h1 id="headline">
+          Five years of healthcare frontends. Now I build AI features and check their work.
+        </h1>
+        <p className="intro">{profile.introduction}</p>
+        <p className="seeking">Open to forward deployed and applied AI engineering roles, onsite or remote.</p>
+        <div className="actions">
+          <a className="button primary" href="#work">
+            See the projects <Icon name="arrow-down" />
+          </a>
+          <a href="#contact">
+            Get in touch <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+      <div className="findings">
+        <h2 id="findings-title">What the tests showed</h2>
+        <ul aria-labelledby="findings-title">
+          {projects.map(project => (
+            <li key={project.id}>
+              <a href={`/projects/${project.id}/`}>
+                <span className="stat">
+                  <b>{project.stat.value}</b>
+                  <small>{project.stat.label}</small>
+                </span>
+                <span className="what">
+                  <b>
+                    {project.name} <Icon name="arrow-right" />
+                  </b>
+                  {project.takeaway}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <>
+      <ExternalLink href={project.liveUrl}>{project.report ? 'Replay demo' : 'Live app'}</ExternalLink>
+      {project.sourceUrl && <ExternalLink href={project.sourceUrl}>GitHub</ExternalLink>}
+    </>
+  );
+}
+
+function Projects() {
+  return (
+    <section className="band" id="work" aria-labelledby="project-title">
+      <div className="wrap">
+        <h2 id="project-title">Featured projects</h2>
+        <div className="projects">
+          {projects.map(project => {
+            const image = project.thumbnail;
+            const url = `/projects/${project.id}/`;
+            return (
+              <article id={project.id} key={project.id}>
+                <a className="preview" href={url} aria-label={`Read the ${project.name} case study`}>
+                  {image && (
+                    <img
+                      src={image.src}
+                      srcSet={
+                        image.smallSrc ? `${image.smallSrc} 640w, ${image.src} ${image.width}w` : undefined
+                      }
+                      sizes="(max-width: 899px) 90vw, (max-width: 1364px) 55vw, 744px"
+                      alt=""
+                      width={image.width}
+                      height={image.height}
+                    />
+                  )}
+                </a>
+                <div className="project-copy">
+                  <p className="role">{project.tagline}</p>
+                  <h3>
+                    <a href={url}>{project.name}</a>
+                  </h3>
+                  <p>{project.summary}</p>
+                  <p className="finding">{project.takeaway}</p>
+                  <div className="links">
+                    <a href={url}>
+                      Case study <Icon name="arrow-right" />
+                    </a>
+                    {!!project.pipeline.length && <a href={`${url}#architecture`}>Architecture</a>}
+                  </div>
+                  <div className="links">
+                    <ProjectLinks project={project} />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Background() {
+  return (
+    <>
+      <section className="block" id="experience" aria-labelledby="jobs">
+        <div className="wrap">
+          <h2 id="jobs">Professional experience</h2>
+          {experience.map(job => (
+            <article key={job.employer}>
+              <dl className="metrics">
+                {job.metrics.map(([value, label]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="split">
+                <div>
+                  <h3>{job.employer}</h3>
+                  <p>
+                    {job.role}
+                    <br />
+                    {job.period}
+                  </p>
+                </div>
+                <div>
+                  <p>{job.introduction}</p>
+                  {job.work.map((work, i) => (
+                    <details key={work.name} open={i === 0}>
+                      <summary>
+                        {work.name} <small>{work.technologies}</small>
+                      </summary>
+                      <p>{work.context}</p>
+                      <ul>
+                        {work.highlights.map(line => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="wrap block" id="about" aria-labelledby="bio">
+        <div className="split">
+          <h2 id="bio">About me</h2>
+          <div>
+            <p>
+              I’m Dayshawn, a software engineer in Houston. At Visualutions, I joined a dental software team
+              before launch. I gathered requirements from customers and built the reporting screens they’d use
+              to filter records, compare results and export data.
+            </p>
+            <p>
+              My favorite part was working out what someone meant when they asked for a change. I like being
+              able to explain it twice, once in the language of the front desk and once in the language of the
+              engineering team.
+            </p>
+            <p>
+              That’s why I’m moving toward forward deployed engineering. In my independent work, I’ve gone
+              deeper into APIs, data pipelines and AI evaluation so I can follow a problem from the first
+              conversation through deployment.
+            </p>
+            <p>B.A. in Computer Investigation and Criminal Justice, St. Ambrose University</p>
+          </div>
+        </div>
+        <div className="split method">
+          <h3>How I work</h3>
+          <div>
+            {processSteps.map(step => (
+              <p key={step.question}>
+                <strong className="lesson">{step.question}</strong> {step.story}{' '}
+                <a href={step.href}>
+                  {step.link}
+                  <Icon name="arrow-right" />
+                </a>
+              </p>
+            ))}
+          </div>
+        </div>
+        <table>
+          <caption>Technical skills</caption>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Professional experience</th>
+              <th>Independent projects</th>
+            </tr>
+          </thead>
+          <tbody>
+            {skills.map(([title, job, project]) => (
+              <tr key={title}>
+                <th scope="row">{title}</th>
+                <td>{job || 'Independent work only'}</td>
+                <td>{project}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          Currently exploring retrieval-augmented generation with embeddings and pgvector search in a local
+          Lineform experiment. I’m also doing customer discovery for a restaurant delivery credit tracker. It
+          is a synthetic-data prototype that no business has validated or piloted.
+        </p>
+      </section>
+    </>
+  );
 }
 
 function Pipeline({ project }: { project: Project }) {
   const [selected, setSelected] = useState(0);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  if (!project.pipeline.length) return null;
   const stage = project.pipeline[selected];
-  if (!stage) return null;
-  const detailId = `${project.id}-pipeline-detail`;
-
   return (
-    <div className="pipeline-surface">
-      <div className="pipeline-heading">
-        <h3>How the data moves</h3>
-        <p>Choose a stage</p>
-      </div>
-      <ol className="pipeline" aria-label={`${project.name} data pipeline`}>
-        {project.pipeline.map((item, index) => (
-          <li key={item.name}>
+    <section id="architecture" aria-labelledby="system">
+      <h2 id="system">System architecture</h2>
+      <p>Choose a stage to see how it works.</p>
+      <ol className="pipeline">
+        {project.pipeline.map(({ name, icon }, i) => (
+          <li key={name}>
             <button
               type="button"
-              className="pipeline-stage"
-              aria-pressed={selected === index}
-              aria-controls={detailId}
-              onClick={() => {
-                if (index !== selected) {
-                  setHasInteracted(true);
-                  setSelected(index);
-                }
-              }}
+              aria-pressed={selected === i}
+              aria-controls="stage"
+              onClick={() => setSelected(i)}
             >
-              <span className="stage-top"><Icon name={item.icon} /><span className="stage-number">{index + 1}</span></span>
-              <span className="stage-name">{item.name}</span>
-              <span className="stage-technology">{item.technology}</span>
+              <Icon name={icon} />
+              {name}
             </button>
-            {index < project.pipeline.length - 1 && <Icon
-              key={`${index}-${selected}`}
-              name="arrow-right"
-              className={`pipeline-connector${index < selected ? ' is-reached' : ''}${hasInteracted && selected === index + 1 ? ' is-flowing' : ''}`}
-            />}
           </li>
         ))}
       </ol>
-      <div className="pipeline-detail" id={detailId} aria-live="polite" aria-atomic="true">
-        <span className="pipeline-index" aria-hidden="true">{selected + 1}<span>/{project.pipeline.length}</span></span>
-        <div className="pipeline-detail-body">
-          {project.pipeline.map((item, index) => (
-            <div key={item.name} className={`pipeline-explanation${hasInteracted ? ' has-transition' : ''}`} aria-hidden={selected !== index}>
-              <h4>{item.heading}</h4><p>{item.description}</p>
-            </div>
-          ))}
-        </div>
+      <div id="stage" aria-live="polite" aria-atomic="true">
+        <p className="role">{stage.technology}</p>
+        <h3>{stage.heading}</h3>
+        <p>{stage.description}</p>
       </div>
-    </div>
+    </section>
   );
 }
 
-// Phones hide the board thumbnails; this 1px source keeps them from downloading the real image.
-const blankImage = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-
-const countWords = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-
-// Long detail collapses on phones only; on wider screens the toggle is hidden and the detail always shows.
-function DetailToggle({ open, controls, onToggle, label }: { open: boolean; controls: string; onToggle: () => void; label: string }) {
+function Study({ project }: { project: Project }) {
+  const image = project.screenshot;
   return (
-    <button type="button" className="detail-toggle" aria-expanded={open} aria-controls={controls} onClick={onToggle}>
-      {open ? 'Hide details' : label}<Icon name="arrow-down" />
-    </button>
-  );
-}
-
-function Decision({ decision, id }: { decision: Project['decisions'][number]; id: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <article className={`decision plate${open ? ' is-open' : ''}`}>
-      <h4>{decision.area}</h4>
-      <p className="decision-description" id={id}>{decision.description}</p>
-      <p className="decision-lesson"><span>Lesson</span>{decision.lesson}</p>
-      <DetailToggle open={open} controls={id} onToggle={() => setOpen(!open)} label="How I did it" />
-    </article>
-  );
-}
-
-function SideProjectCard({ project }: { project: SideProject }) {
-  const [open, setOpen] = useState(false);
-  const detailId = `${project.id}-details`;
-  return (
-    <article className={`side-project plate${open ? ' is-open' : ''}`} id={project.id} aria-labelledby={`${project.id}-title`}>
-      <h3 id={`${project.id}-title`}>{project.name}</h3>
-      <p className="side-project-summary">{project.summary}</p>
-      <DetailToggle open={open} controls={detailId} onToggle={() => setOpen(!open)} label="Key details" />
-      <ul className="side-project-highlights" id={detailId}>{project.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
-      <ul className="technology-list" aria-label={`${project.name} technologies`}>
-        {project.technologies.map(technology => <li key={technology}>{technology}</li>)}
-      </ul>
-      <div className="side-project-links">
-        <ExternalLink href={project.liveUrl} className="text-link">Open live app<Icon name="arrow-up-right" /></ExternalLink>
-        <ExternalLink href={project.sourceUrl} className="text-link"><Icon name="code" />View source</ExternalLink>
-      </div>
-      {project.screenshot && (
-        <img className="side-project-media side-project-screen" src={project.screenshot.src} alt={project.screenshot.alt} width={project.screenshot.width} height={project.screenshot.height} loading="lazy" decoding="async" />
-      )}
-      {project.architecture && (
-        <div className="side-project-media side-project-architecture">
-          <p className="architecture-heading">How requests flow</p>
-          <dl>
-            {project.architecture.map(row => (
-              <div className="architecture-row" key={row.label}>
-                <dt>{row.label}</dt>
-                <dd><ol aria-label={`${row.label} path`}>{row.steps.map(step => <li key={step}>{step}</li>)}</ol></dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-    </article>
-  );
-}
-
-function ProjectFeature({ project, primary }: { project: Project; primary: boolean }) {
-  return (
-    <article className="project" id={project.id} aria-labelledby={`${project.id}-title`}>
-      <div className="project-heading">
-        <div className="project-overview">
-          <h2 className="board-title" id={`${project.id}-title`}>{project.name}</h2>
-          <p className="project-status">{project.role}</p>
-          <p className="project-summary">{project.summary}</p>
-          <ul className="technology-list" aria-label={`${project.name} technologies`}>
-            {project.technologies.map(technology => <li key={technology}>{technology}</li>)}
-          </ul>
-          <div className="project-links">
-            <ExternalLink href={project.liveUrl} className="button button-primary">Open live app<Icon name="arrow-up-right" /></ExternalLink>
-            {project.secondaryLive && <ExternalLink href={project.secondaryLive.url} className="text-link">{project.secondaryLive.label}<Icon name="arrow-up-right" /></ExternalLink>}
-            {project.sourceUrl && <ExternalLink href={project.sourceUrl} className="text-link"><Icon name="code" />View source</ExternalLink>}
-          </div>
-          {project.liveNote && <p className="project-note">{project.liveNote}</p>}
-          {project.decisions.length > 0 && <a className="text-link project-case-link" href={primary ? '#case-study' : `#${project.id}-case-study`}>Read the case study<Icon name="arrow-down" /></a>}
-        </div>
-        {project.screenshot && (
-          <figure className="project-screen">
-            <picture>
-              <source media="(max-width: 560px)" srcSet={project.screenshot.mobileSrc} width={project.screenshot.mobileWidth} height={project.screenshot.mobileHeight} />
-              <img src={project.screenshot.src} alt={project.screenshot.alt} width={project.screenshot.width} height={project.screenshot.height} loading="lazy" decoding="async" />
-            </picture>
-            {project.screenshot.caption && <figcaption>{project.screenshot.caption}</figcaption>}
-          </figure>
+    <article className="study wrap">
+      <a href="/#work">← All projects</a>
+      <p className="role">{project.role}</p>
+      <h1>{project.name}</h1>
+      <p className="intro">{project.summary}</p>
+      <div className="links">
+        <ProjectLinks project={project} />
+        {project.secondaryLive && (
+          <ExternalLink href={project.secondaryLive.url}>{project.secondaryLive.label}</ExternalLink>
         )}
+        {!!project.pipeline.length && (
+          <a href="#architecture">
+            Architecture <Icon name="arrow-down" />
+          </a>
+        )}
+        <a href="#evaluation">
+          Results <Icon name="arrow-down" />
+        </a>
       </div>
-      {project.pipeline.length > 0 && <Pipeline project={project} />}
-      {project.decisions.length > 0 && (
-        <section className="case-study" id={primary ? 'case-study' : `${project.id}-case-study`} aria-labelledby={`${project.id}-case-title`}>
-          <div className="section-intro">
-            <h3 id={`${project.id}-case-title`}>{countWords[project.decisions.length] ?? project.decisions.length} decisions behind {project.name}</h3>
-            <p>{project.caseStudyIntroduction}</p>
-          </div>
-          <div className="decisions">
-            {project.decisions.map((decision, index) => <Decision key={decision.area} decision={decision} id={`${project.id}-decision-${index + 1}`} />)}
-          </div>
-          {project.explanationUrl && <ExternalLink href={project.explanationUrl} className="text-link">See how {project.name} works<Icon name="arrow-up-right" /></ExternalLink>}
-        </section>
+      <p className="finding">{project.takeaway}</p>
+      {project.liveNote && <p>{project.liveNote}</p>}
+      {image && (
+        <figure>
+          <picture>
+            <source
+              media="(max-width: 600px)"
+              srcSet={image.mobileSrc}
+              width={image.mobileWidth}
+              height={image.mobileHeight}
+            />
+            <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+          </picture>
+          {image.caption && <figcaption>{image.caption}</figcaption>}
+        </figure>
       )}
+      <h2>The problem</h2>
+      <p>{project.problem}</p>
+      <h3>Requirements and constraints</h3>
+      <p>{project.constraints}</p>
+      <h3>What I built</h3>
+      <p>{project.implementation}</p>
+      <Pipeline project={project} />
+      <h2>Engineering decisions</h2>
+      <p>{project.technologies.join(' · ')}</p>
+      {project.decisions.map((decision, i) => (
+        <details key={decision.area} id={`${project.id}-decision-${i + 1}`}>
+          <summary>{decision.area}</summary>
+          <p>{decision.description}</p>
+          <p>
+            <strong className="lesson">What I learned</strong> {decision.lesson}
+          </p>
+        </details>
+      ))}
+      {project.explanationUrl && (
+        <ExternalLink href={project.explanationUrl}>Technical walkthrough</ExternalLink>
+      )}
+      <h2 id="evaluation">Testing and evaluation</h2>
+      <p>{project.test}</p>
+      <h3>Results</h3>
+      <p>{project.result}</p>
+      {project.example && <p>{project.example}</p>}
+      {project.report && <ExternalLink href={project.report}>Held-out evaluation report</ExternalLink>}
+      <h2>Challenges and trade-offs</h2>
+      <p>{project.tradeoff}</p>
+      <h3>What I’d improve next</h3>
+      <p>{project.next}</p>
+      <a href="/#work">← All projects</a>
     </article>
   );
 }
 
-export default function App() {
-  const headerRef = useRef<HTMLElement>(null);
-  const activeSection = useActiveSection(trackedSections, headerRef);
-  const boardProjects = [...projects, ...moreProjects];
+export default function App({ slug }: { slug?: string }) {
+  const project = projects.find(item => item.id === slug);
+  useEffect(() => {
+    if (project) {
+      const decision = document.getElementById(location.hash.slice(1));
+      if (decision instanceof HTMLDetailsElement) decision.open = true;
+      return;
+    }
+    function legacyLink() {
+      const hash = location.hash.slice(1);
+      const target = projects.find(
+        item =>
+          hash === (item.id === 'lineform' ? 'case-study' : `${item.id}-case-study`) ||
+          hash.startsWith(`${item.id}-decision-`),
+      );
+      if (target)
+        location.replace(`/projects/${target.id}/${hash.includes('-decision-') ? location.hash : ''}`);
+    }
+    legacyLink();
+    window.addEventListener('hashchange', legacyLink);
+    return () => window.removeEventListener('hashchange', legacyLink);
+  }, [project]);
   return (
     <>
-      <div id="top" aria-hidden="true" />
-      <a href="#main" className="skip-link">Skip to content</a>
-      <header className="site-header" ref={headerRef}>
-        <div className="container header-inner">
-          <a className="brand" href="#top" aria-label="Dayshawn Terry, back to top"><span className="brand-mark" aria-hidden="true">DT</span><span>{profile.name}</span></a>
-          <nav aria-label="Primary navigation">{navigationItems.map(item => <a key={item.id} href={`#${item.id}`} aria-current={activeSection === item.id ? 'location' : undefined}>{item.label}</a>)}</nav>
-          <a className="header-contact" href="#contact" aria-current={activeSection === 'contact' ? 'location' : undefined}>Contact<Icon name="arrow-down" /></a>
-        </div>
-      </header>
+      <div id="top" />
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Header study={!!project} />
       <main id="main" tabIndex={-1}>
-        <section className="intro container" aria-labelledby="intro-title">
-          <div className="intro-board">
-            <div className="intro-main">
-              <h1 id="intro-title"><span className="tile">Dayshawn</span> <span className="tile">Terry</span></h1>
-              <p className="intro-role"><span className="role-part">Software engineer</span><span className="role-sep" aria-hidden="true"> · </span><span className="role-part">Frontend experience</span><span className="role-sep" aria-hidden="true"> · </span><span className="role-part">Full-stack projects</span></p>
-              <p className="intro-copy">{profile.introduction}</p>
-              <div className="intro-actions"><a className="button button-primary" href="#work">View projects<Icon name="arrow-down" /></a><a className="text-link resume-link" href={profile.resume} download><Icon name="download" />Download résumé</a></div>
-              <p className="availability"><span className="lamp" aria-hidden="true" />Open to frontend &amp; full-stack roles · {profile.location}</p>
+        {project ? (
+          <Study project={project} />
+        ) : (
+          <>
+            <Hero />
+            <Projects />
+            <Background />
+          </>
+        )}
+        <section id="contact" className="band" aria-labelledby="connect">
+          <div className="wrap split">
+            <div>
+              <h2 id="connect">Let’s connect</h2>
+              <a href={`mailto:${profile.email}`}>
+                {profile.email}
+                <Icon name="mail" />
+              </a>
             </div>
-            <section className="now-posting" aria-labelledby="now-posting-title">
-              <p className="now-posting-title" id="now-posting-title">On the board</p>
-              <ul className="board-slots">
-                {boardProjects.map(project => (
-                  <li key={project.id}>
-                    <a className="board-slot" href={`#${project.id}`}>
-                      {'thumbnail' in project && project.thumbnail && <span className="slot-thumb" aria-hidden="true"><picture><source media="(max-width: 560px)" srcSet={blankImage} /><img src={project.thumbnail.src} srcSet={`${project.thumbnail.smallSrc} 640w, ${project.thumbnail.src} 920w`} sizes="(max-width: 560px) calc(100vw - 72px), (max-width: 1100px) 45vw, 460px" alt="" width={project.thumbnail.width} height={project.thumbnail.height} decoding="async" /></picture></span>}
-                      <span className="slot-text"><span className="slot-name">{project.name}</span><span className="slot-tagline">{project.tagline}</span></span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        </section>
-
-        <section className="work container" id="work" aria-label="Independent projects">
-          {projects.map((project, index) => <ProjectFeature key={project.id} project={project} primary={index === 0} />)}
-          {moreProjects.length > 0 && (
-            <section className="more-projects" aria-labelledby="more-projects-title">
-              <h2 className="board-title" id="more-projects-title">More projects</h2>
-              <div className={`more-projects-grid${moreProjects.length === 1 ? ' is-single' : ''}`}>
-                {moreProjects.map(project => <SideProjectCard key={project.id} project={project} />)}
+            <div>
+              <p>
+                I’m open to forward deployed and applied AI engineering roles, onsite or remote.
+              </p>
+              <div className="links">
+                <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
+                <ExternalLink href={profile.github}>GitHub</ExternalLink>
+                <Resume />
               </div>
-            </section>
-          )}
-        </section>
-
-        <section className="experience container" id="experience" aria-labelledby="experience-title">
-          <div className="section-intro experience-intro"><h2 className="board-title" id="experience-title">Experience</h2><p>Enterprise software taught me to think beyond the screen: permissions, performance, edge cases, and the people doing the work.</p></div>
-          {experience.map(job => { const hasScore = job.employer === lineScore.team; return (
-            <div className="job-block" key={`${job.employer}-${job.period}`}>
-              {hasScore && <div className="line-score-frame">
-                <table className="line-score">
-                  <caption>{lineScore.caption}</caption>
-                  <thead><tr><td /><th scope="col">Years</th>{lineScore.figures.map(figure => <th scope="col" key={figure.label}>{figure.label}</th>)}</tr></thead>
-                  <tbody><tr><th scope="row">{lineScore.team}<span className="line-score-role">{lineScore.role}</span></th><td className="line-score-period" data-label="Years">{lineScore.period}</td>{lineScore.figures.map(figure => <td key={figure.label} data-label={figure.label}>{figure.value}</td>)}</tr></tbody>
-                </table>
-              </div>}
-            <div className="job">
-              <div className="job-summary"><h3 className={hasScore ? 'sr-only' : undefined}>{job.employer}</h3><p className={`job-role${hasScore ? ' sr-only' : ''}`}>{job.role}</p><p className={`job-period${hasScore ? ' sr-only' : ''}`}>{job.period}</p><p className="job-description">{job.introduction}</p><a className="text-link" href={profile.resume} download>Full experience<Icon name="download" /></a></div>
-              <table className="box-score">
-                <caption className="sr-only">Products I worked on at {job.employer}</caption>
-                <thead><tr><th scope="col">Product</th><th scope="col">Area</th><th scope="col">Stack</th></tr></thead>
-                {job.work.map(work => (
-                  <tbody key={work.name}>
-                    <tr className="box-score-row"><th scope="row">{work.name}</th><td>{work.context}</td><td>{work.technologies}</td></tr>
-                    <tr className="box-score-detail"><td colSpan={3}><ul>{work.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul></td></tr>
-                  </tbody>
-                ))}
-              </table>
             </div>
-            </div>
-          ); })}
-        </section>
-
-        <section className="about" id="about" aria-labelledby="about-title">
-          <div className="container">
-            <div className="about-intro"><h2 className="board-title" id="about-title">About</h2><div><p>I’m drawn to the work between complicated systems and the people using them. At Visualutions, that meant reusable interfaces, data-heavy dashboards, and business workflows that needed to work reliably.</p><p>In my own projects, I take that care further. Lineform runs through the full stack, from scheduled data jobs and database queries to a React interface and a Claude-powered assistant. Front Desk Board brings my enterprise habits to a frontend scheduling demo: business rules as tested functions, role-based actions, and accessibility checked in CI.</p><p className="education">B.A., Computer Investigation and Criminal Justice<br /><span>St. Ambrose University</span></p></div></div>
-            <div className="skills">{skillGroups.map(group => <section className="skill-group" key={group.title} aria-labelledby={`skills-${group.title.split(' ')[0].toLowerCase()}`}><h3 id={`skills-${group.title.split(' ')[0].toLowerCase()}`}>{group.title}</h3><ul>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul></section>)}</div>
           </div>
-        </section>
-
-        <section className="contact" id="contact" aria-labelledby="contact-title">
-          <div className="container contact-inner"><div><h2 id="contact-title">Hiring for frontend or full&#8209;stack?</h2><a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}<Icon name="arrow-up-right" /></a></div><div className="contact-aside"><p>I’d be glad to hear about your team and what you’re building.</p><div className="contact-links"><ExternalLink href={profile.linkedin}>LinkedIn<Icon name="arrow-up-right" /></ExternalLink><ExternalLink href={profile.github}>GitHub<Icon name="arrow-up-right" /></ExternalLink><a href={profile.resume} download>Résumé<Icon name="download" /></a></div></div></div>
         </section>
       </main>
-      <footer className="container site-footer"><p>© {profile.year} {profile.name}</p><a href="#top">Back to top<Icon name="arrow-up" /></a></footer>
+      <footer className="wrap">
+        © {profile.year} {profile.name}
+        <a href="#top">
+          Back to top <Icon name="arrow-up" />
+        </a>
+      </footer>
     </>
   );
 }

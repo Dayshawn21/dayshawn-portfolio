@@ -11,7 +11,7 @@ Run each step in order from the project root, stop at the first failure, and rep
 1. **Typecheck and build**: `npm run build` (runs `tsc --noEmit`, `vite build`, and `scripts/prerender.mjs`). Note whether `PORTFOLIO_SITE_ORIGIN` is set; the final domain build must run without it.
 2. **Prerendered content**: confirm `dist/index.html` contains rendered markup inside `<div id="root">` (not an empty root) and includes the sections `work`, `experience`, `about`, and `contact`.
 3. **Resume integrity**: the SHA-256 of both `public/Dayshawn_Terry_Resume.pdf` and `dist/Dayshawn_Terry_Resume.pdf` must equal
-   `3646b598f0556fb79e5a10a82aa360dce2858b95d1f4615de653c0d7cf3ced7f`.
+   `f04921a7e8d4e618b43ed91369978a617e78940ad4ad140bcba7601270e790a9`.
    Check with `node -e "const c=require('crypto'),f=require('fs');for(const p of process.argv.slice(1))console.log(c.createHash('sha256').update(f.readFileSync(p)).digest('hex'),p)" public/Dayshawn_Terry_Resume.pdf dist/Dayshawn_Terry_Resume.pdf`.
    If the user has deliberately supplied a new original resume, ask them to confirm and then update the hash in this file.
 4. **Social image**: `dist/social-card.png` must be 1200 × 630 (read the PNG IHDR width/height at byte offsets 16 and 20).

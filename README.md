@@ -1,6 +1,6 @@
 # Dayshawn Terry's portfolio
 
-A static React + TypeScript portfolio featuring Lineform and professional frontend experience. Built with Vite, custom CSS, and self-hosted Source Sans 3 / Source Serif 4 fonts. The production HTML is prerendered, so all substantive content is readable before JavaScript loads.
+A static React 19, TypeScript and Vite portfolio with self-hosted Archivo. The homepage and three independent engineering case studies ship as prerendered HTML.
 
 ## Run locally
 
@@ -19,16 +19,16 @@ npm run build
 npm run preview
 ```
 
-The production output is `dist/`. Serve it from an HTTP server; root-relative assets are intended for the site root. This one-page site needs no client-side route rewrites or backend.
+The production output is `dist/`. Serve it from an HTTP server; root-relative assets are intended for the site root. Project URLs use /projects/<id>/index.html with directory indexes. The build generates a sitemap and one social image per page.
 
 ## Open the offline preview
 
-After building, run `npm run preview:offline` and open `.preview/index.html` in a browser. The generated file embeds the application, fonts, favicon, and unchanged resume, so it can be reviewed without running a server. Its scripts and rendered links are adapted together for the embedded resume. This is a local review artifact, not the deployment bundle. Regenerate it after rebuilding.
+After building, run `npm run preview:offline` and open `.preview/index.html` in a browser. Each generated page embeds the application, fonts, favicon, and unchanged resume, so it can be reviewed without running a server. Its scripts and rendered links are adapted together for the embedded resume. This is a local review artifact, not the deployment bundle. Regenerate it after rebuilding.
 
 ## Update content
 
 - Edit `src/content.ts` for profile details, project information, case-study copy, experience, and skills.
-- Add a completed project to the `projects` array. Give it a unique `id`, accurate links, technologies, role, summary, and case-study introduction. Use an empty `pipeline` or `decisions` array when those sections are not relevant. The site renders added projects automatically.
+- Add a completed project to the `projects` array. Give it a unique `id`, accurate links, technologies, role, summary, and case-study evidence. Follow the Project type for the architecture stages, decisions, outcomes, limitations and next steps. Update exploration separately as discovery progresses. The site renders added projects automatically.
 - Replace `public/Dayshawn_Terry_Resume.pdf` to update the download. The current copy is byte-for-byte identical to the supplied original.
 - Adjust reusable visual tokens and responsive rules in `src/styles.css`; refer to `DESIGN.md` and `.impeccable/design.json` for the implemented system.
 - Edit `public/social-card.svg` to change sharing artwork. The build creates `dist/social-card.png` at 1200 × 630.
@@ -45,15 +45,14 @@ After preview review, connect the existing domain through the chosen hosting pro
 
 ## Verification
 
-TypeScript and production build passed. Generated HTML, section links, local assets, excluded-project checks, resume hash, social-image dimensions, and text contrast were checked. The Impeccable mechanical detector returned no findings. A separate source review found no required fixes and approved moving to preview.
-
-The motion refinement adds animated pipeline connectors and explanations, subtle action-icon feedback, and a sticky header with active section highlighting. It adds no dependencies and respects reduced-motion preferences. Section-tracking boundary checks and a separate review of the new behavior passed. A later detector pass surfaced advisory warnings about pre-existing typography values missing from the limited documented type ramp; this refinement changes no font sizes.
-
-No browser surface was available in the build environment. Rendered desktop/tablet/mobile layout, actual hydration, pipeline interactions, and keyboard behavior still need browser review. Source-level responsive and accessibility checks do not substitute for those tests.
+Run `npm run build` and then `npm run test:browser`. Install Chromium once with `npx playwright install chromium` if necessary. The test starts its own preview on port 4187 and checks the sitemap routes, keyboard interactions, internal anchors, resume bytes, browser errors and automated accessibility. Set CAPTURE=1 to write images under .preview/screens. External availability is checked separately.
 
 ## Content sources
 
-- User-supplied Dayshawn Terry resume, reviewed October 16, 2026.
+- [Claim Denial Helper evaluation](https://github.com/Dayshawn21/claim-denial-helper/blob/master/eval/heldout-results.md)
+- [Front Desk Board](https://github.com/Dayshawn21/front-desk-board)
+
+- User-supplied Dayshawn Terry CV, approved December 12, 2026.
 - [Lineform explanation](https://sportapp-web-7v3r.onrender.com/#/how-it-works), public deployed copy inspected October 16, 2026.
 - [Lineform repository](https://github.com/Dayshawn21/Sports-Baseline), public README and manifests; may lag the live application.
 

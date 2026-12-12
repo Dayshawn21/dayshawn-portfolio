@@ -5,13 +5,13 @@ export const profile = {
   github: 'https://github.com/Dayshawn21',
   linkedin: 'https://linkedin.com/in/dayshawn-terry',
   resume: '/Dayshawn_Terry_Resume.pdf',
-  location: 'Houston, TX or remote',
+  location: 'Houston, Texas',
   year: 2026,
   introduction:
-    'I’m Dayshawn, a software engineer with 5 years of frontend experience turning complex workflows into clear, usable interfaces. I bring that foundation to the full stack.',
+    'At Visualutions I was the sole front-end developer on a 30-module analytics application used by 400+ people. In my own projects I also build the API, the data pipeline and the evaluation.',
 };
 
-export type PipelineIcon = 'calendar' | 'layers' | 'model' | 'check' | 'screen';
+export type PipelineIcon = 'code' | 'calendar' | 'layers' | 'model' | 'check' | 'screen';
 
 export interface PipelineStage {
   name: string;
@@ -33,121 +33,186 @@ export interface Project {
   sourceUrl?: string;
   explanationUrl?: string;
   liveNote?: string;
-  thumbnail?: { src: string; smallSrc: string; width: number; height: number };
-  caseStudyIntroduction: string;
-  screenshot?: { src: string; mobileSrc: string; alt: string; caption?: string; width: number; height: number; mobileWidth: number; mobileHeight: number };
+  thumbnail?: { src: string; smallSrc?: string; width: number; height: number };
+  problem: string;
+  constraints: string;
+  implementation: string;
+  test: string;
+  takeaway: string;
+  stat: { value: string; label: string };
+  result: string;
+  tradeoff: string;
+  next: string;
+  example?: string;
+  report?: string;
+  screenshot?: {
+    src: string;
+    mobileSrc: string;
+    alt: string;
+    caption?: string;
+    width: number;
+    height: number;
+    mobileWidth: number;
+    mobileHeight: number;
+  };
   pipeline: PipelineStage[];
   decisions: { area: string; description: string; lesson: string }[];
 }
 
 export const projects: Project[] = [
   {
-    id: 'lineform',
-    name: 'Lineform',
-    tagline: 'Tennis, NFL, NBA, NHL & soccer research platform',
+    id: 'claim-denial-helper',
+    name: 'Claim Denial Helper',
+    tagline: 'Applied AI in healthcare',
+    problem:
+      'Billing staff need to know why a claim was denied before deciding what to do. An appeal wastes time when the claim simply needs a correction.',
+    constraints:
+      'I used synthetic cases for one payer, Original Medicare, and one coverage policy, L39240, with its billing article A58993. A reviewer needs to trace each recommendation to a specific rule and record field.',
+    implementation:
+      'The local workflow pairs each record with the policy version in effect on the service date. Claude returns structured references. Python checks those references and renders facts from the record. A person reviews the draft before export.',
+    test: 'I committed the labels before tuning the prompt. On December 9, 2026 I ran the 13 held-out synthetic cases once with Claude Opus 5.5 at high effort. The run cost $0.4879. I scored the action separately from the policy criterion and complete set of required fields.',
+    stat: { value: '9/13', label: 'cases citing all required evidence' },
+    takeaway:
+      'On 13 synthetic cases, the model chose the expected action 12 times but cited all required evidence only 9 times.',
+    result:
+      '12 of 13 actions matched the labels. Only 9 of 13 cited all required evidence. This small synthetic sample cannot establish confidence on real denials or measure appeal outcomes.',
+    report: 'https://github.com/Dayshawn21/claim-denial-helper/blob/master/eval/heldout-results.md',
+    example:
+      'In HO-03 the intake note predated the pain onset it described. The model asked for documentation where the label expected an appeal. I kept the miss in the score. HO-10, HO-11 and HO-12 chose the right action but omitted the clinical diagnosis, procedure and remittance remark respectively.',
+    tradeoff:
+      'The automated scores missed a misleading deadline. HO-12 correctly recommended a correction, yet the screen still showed an appeal date. I suppressed that deadline when the remittance rules out an appeal and made empty fields read “none listed”.',
+    next: 'I’d add workflow tests that check the whole screen against the recommended action, then label a separate set before adding another payer.',
     summary:
-      'A sports analytics and research platform that brings schedules, statistics, market odds, and model evaluation into one place.',
-    role: 'Independent full-stack development',
-    technologies: ['React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
-    liveUrl: 'https://sportapp-web-7v3r.onrender.com/#/',
-    sourceUrl: 'https://github.com/Dayshawn21/Sports-Baseline',
-    explanationUrl: 'https://sportapp-web-7v3r.onrender.com/#/how-it-works',
-    thumbnail: { src: '/thumb-lineform.jpg', smallSrc: '/thumb-lineform-640.jpg', width: 920, height: 590 },
-    liveNote: 'The live app can take a moment to load. If it’s unavailable, everything on this page still explains how it works.',
-    caseStudyIntroduction: 'I built Lineform’s frontend, backend, and data workflows. These are a few of the decisions behind the product.',
+      'My AI assistant helps billing staff review synthetic Medicare denials. It shows the evidence behind each recommendation to correct the claim, gather documentation or appeal.',
+    role: 'Independent project · synthetic data only',
+    technologies: ['Next.js', 'React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
+    liveUrl: 'https://claim-denial-helper.vercel.app/',
+    sourceUrl: 'https://github.com/Dayshawn21/claim-denial-helper',
+    liveNote:
+      'The public demo replays saved runs, each labeled with its model, effort, and cost. Nothing in it calls the model.',
+    thumbnail: { src: '/claim-denial-correction.jpg', width: 1100, height: 800 },
     screenshot: {
-      src: '/lineform-game.jpg',
-      mobileSrc: '/lineform-game-mobile.jpg',
-      alt: 'Lineform’s NBA game page for San Antonio at Boston: team records and tip-off time, a card marked Market estimate only showing the de-vigged DraftKings price, each team’s average point margin, and a caveat that NBA has no Lineform game model yet.',
-      caption: 'An NBA game page from Lineform’s public app, December 2026.',
+      src: '/claim-denial-helper.jpg',
+      mobileSrc: '/claim-denial-helper-mobile.jpg',
+      alt: 'A saved Claim Denial Helper run for a synthetic lumbar injection claim denied CO-50: the decision card shows Appeal as the chosen step out of correct, gather documentation, or appeal, beside a redetermination deadline of January 25, 2027 with each step of the date calculation listed.',
       width: 1200,
-      height: 522,
-      mobileWidth: 780,
-      mobileHeight: 1168,
+      height: 750,
+      mobileWidth: 390,
+      mobileHeight: 640,
     },
     pipeline: [
       {
-        name: 'Collect',
-        technology: 'GitHub Actions',
-        icon: 'calendar',
-        heading: 'Collect on a schedule.',
-        description:
-          'Twenty-five scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, the NHL, and soccer, and a daily check flags any feed that has gone stale.',
-      },
-      {
-        name: 'Unify',
-        technology: 'Python + PostgreSQL',
+        name: 'Records',
         icon: 'layers',
-        heading: 'Give every source a shared language.',
+        technology: 'PostgreSQL',
+        heading: 'Match the policy to the case.',
         description:
-          'Different providers name the same players, teams, and events differently. Those records are matched to shared identities so the application can compare related information consistently.',
+          'Synthetic claim fields, remittance codes and dated policy sections supply the evidence for the local decision run.',
       },
       {
-        name: 'Model',
-        technology: 'Python + XGBoost',
+        name: 'Decision',
         icon: 'model',
-        heading: 'Compare predictions with the market.',
+        technology: 'Python + Claude',
+        heading: 'Request a structured decision.',
         description:
-          'Models produce win probabilities and stat projections. Sportsbook odds are adjusted to remove the bookmaker’s margin, including three-way markets with a draw for soccer, creating a fair market probability for comparison.',
+          'The model selects an action and cites policy and record identifiers. Each live call logs its cost against a daily cap.',
       },
       {
-        name: 'Evaluate',
-        technology: 'Out-of-sample checks',
+        name: 'Checks',
         icon: 'check',
-        heading: 'Let the evidence do the talking.',
+        technology: 'Python',
+        heading: 'Check each draft.',
         description:
-          'Predictions are stored before events begin and graded against the results afterward. Out-of-sample and forward checks help keep outcomes from leaking into their own evaluation.',
+          'Code renders the cited values and blocks unsupported numbers and dates. A missing fact can mean asking for documentation instead of drafting a letter.',
       },
       {
-        name: 'Explore',
-        technology: 'FastAPI + React',
+        name: 'Review',
         icon: 'screen',
-        heading: 'Make the system understandable.',
+        technology: 'FastAPI + Next.js',
+        heading: 'Show the evidence to a person.',
         description:
-          'A typed API connects the backend to a React interface with TanStack Query caching. Visitors can explore upcoming events, match analysis, and each model’s track record, and save prop lines to a Watchlist that flags when a line moves.',
+          'A reviewer inspects the recommendation and any draft. Approval and export repeat the factual checks.',
+      },
+      {
+        name: 'Replay',
+        icon: 'code',
+        technology: 'Static JSON',
+        heading: 'Publish a separate snapshot.',
+        description:
+          'An export script saves runs for the public Next.js demo. Visitors read bundled JSON without a model, API or database connection.',
       },
     ],
     decisions: [
       {
-        area: 'Query performance',
+        area: 'Facts in code',
         description:
-          'An N+1 query pattern was causing endpoint timeouts. I replaced it with batched queries, and moved heavy report builds into scheduled jobs so the API stays within a 512 MB host.',
-        lesson: 'A responsive interface starts with understanding what happens behind the API.',
+          'The model returns an action, the policy criterion, and the record fields it relied on. Code writes every factual sentence from the stored values, and any number or date in the model’s prose that is not among the cited values blocks the draft. The check runs again at approval and at export.',
+        lesson: 'Let the model choose. Let stored data state the facts.',
       },
       {
-        area: 'Data quality',
+        area: 'Deadlines',
         description:
-          'I built the FastAPI backend and a 58-migration PostgreSQL schema alongside the React client. Shared player and event identities make providers comparable, and about 8,700 automated tests run in CI.',
-        lesson: 'Collecting data is only the beginning. Keeping it coherent is part of the product.',
+          'The appeal deadline is computed in code from the notice date, the Medicare manual’s 5-day mail presumption and 120-day window, and weekend and federal-holiday rollover. When a date is missing, the app names it instead of guessing.',
+        lesson: 'A date someone will act on should never come from a guess.',
       },
       {
-        area: 'Model evaluation',
+        area: 'Scoring rules',
         description:
-          'I validated every model on held-out seasons, including 12,068 tennis matches, under evaluation rules written before the data was read. The app withholds predictions when the evidence does not support them, so soccer shows market odds only: its team-strength model failed that test, and no predictions are served.',
-        lesson: 'An honest model track record is more useful than an impressive-looking prediction.',
+          'Thirteen labeled synthetic cases were committed before any prompt tuning and run once. The model chose the expected action in 12 and cited all the labeled evidence in 9. The one wrong decision traced to a date conflict in the case data, and it stands as scored. Thirteen cases is a small sample, and it does not measure real denials or whether appeals win.',
+        lesson: 'A small, fixed test set run once says more than a tuned one.',
       },
       {
-        area: 'AI assistant',
+        area: 'Replay-only demo',
         description:
-          'Ask Lineform answers questions about the app’s data in plain English. I wrote its Claude tool loop by hand, and a 30-question evaluation checks that every number in an answer comes from the app’s own data. A pgvector doc search is built and evaluated on its own question set, but is not enabled in the live app.',
-        lesson: 'An assistant is only as trustworthy as the data it is allowed to quote.',
+          'A public text box would invite pasted real patient records, and every call costs money. The public build replays saved runs instead. Live calls run only locally, behind a flag and a daily spend cap.',
+        lesson: 'The safest public demo is one that cannot receive real data.',
       },
     ],
   },
   {
     id: 'front-desk-board',
     name: 'Front Desk Board',
-    tagline: 'Dental front desk scheduling demo',
+    tagline: 'Full-stack workflows',
+    problem:
+      'Two receptionists can see the same chair as free. If both book it, staff have to resolve the conflict while patients wait.',
+    constraints:
+      'The schedule has to respect practice hours, staff permissions and visit status. Every practice, provider and patient is fictional.',
+    implementation:
+      'React manages the schedule and form feedback. I directed and reviewed the AI-assisted C# API implementation. The server checks the user’s practice and permissions before writing a change through Entity Framework Core.',
+    test: 'The API suite runs 250 xUnit tests against SQLite and PostgreSQL. A concurrency test sends ten identical requests at once. Playwright and axe cover the interface and both themes.',
+    stat: { value: '1/10', label: 'simultaneous bookings accepted' },
+    takeaway: 'In a test with ten simultaneous requests for the same slot, the API accepted one booking.',
+    result:
+      'Only one of the competing bookings succeeds in the test. The other requests cannot create duplicate visits.',
+    example:
+      'Two staff members select Chair 2 at 9 AM. The API checks availability and writes the first booking in one serializable transaction. The second request hits a conflict (HTTP 409). The board refreshes so the second receptionist can pick another time.',
+    tradeoff:
+      'The browser demo is easy to try, but it can only simulate a competing user. The separate API demo exercises server-side rules. The free host uses SQLite, while the AWS setup uses PostgreSQL.',
+    next: 'I’d test the recovery step with receptionists. Can they find another chair quickly without having to enter the patient’s details twice?',
     summary:
-      'A scheduling board for the front desk of a fictional dental office: chairs as columns, patients moving from check-in to checkout billing, and double-bookings flagged. A C# API enforces the same rules on a real server.',
+      'I built a scheduling board for a fictional dental office. Staff can use AI to fill in a booking, confirm a slot and follow patients from check-in to checkout. The API prevents double-booking.',
     role: 'Independent project · invented data only',
-    technologies: ['React', 'TypeScript', 'TanStack Query', 'C#', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Claude API', 'Playwright'],
+    technologies: [
+      'React',
+      'TypeScript',
+      'TanStack Query',
+      'C#',
+      'ASP.NET Core',
+      'EF Core',
+      'PostgreSQL',
+      'Claude API',
+      'Playwright',
+    ],
     liveUrl: 'https://front-desk-board.vercel.app/',
     secondaryLive: { label: 'Live demo on the C# API', url: 'https://front-desk-board-csharp.vercel.app/' },
     sourceUrl: 'https://github.com/Dayshawn21/front-desk-board',
     explanationUrl: 'https://github.com/Dayshawn21/front-desk-board/blob/main/docs/TOUR.md',
-    thumbnail: { src: '/thumb-front-desk-board.jpg', smallSrc: '/thumb-front-desk-board-640.jpg', width: 920, height: 486 },
-    caseStudyIntroduction: 'Every patient, practice, and provider is invented. These are a few of the decisions behind the app.',
+    thumbnail: {
+      src: '/thumb-front-desk-board.jpg',
+      smallSrc: '/thumb-front-desk-board-640.jpg',
+      width: 920,
+      height: 486,
+    },
     screenshot: {
       src: '/front-desk-board.jpg',
       mobileSrc: '/front-desk-board-mobile.jpg',
@@ -157,7 +222,45 @@ export const projects: Project[] = [
       mobileWidth: 640,
       mobileHeight: 589,
     },
-    pipeline: [],
+    pipeline: [
+      {
+        name: 'Request',
+        icon: 'screen',
+        technology: 'React',
+        heading: 'Read the booking request.',
+        description: 'A receptionist can type a request or enter the details directly on the board.',
+      },
+      {
+        name: 'Assist',
+        icon: 'code',
+        technology: 'Claude API',
+        heading: 'Suggest fields.',
+        description:
+          'An optional server route asks Claude to extract fields. Deterministic scheduling rules find open times.',
+      },
+      {
+        name: 'Confirm',
+        icon: 'calendar',
+        technology: 'React',
+        heading: 'Keep staff in control.',
+        description: 'The employee reviews the details, chooses a time and confirms the booking.',
+      },
+      {
+        name: 'Validate',
+        icon: 'check',
+        technology: 'ASP.NET Core',
+        heading: 'Check again on the server.',
+        description: 'The C# API checks permissions, hours and overlaps even if the browser already checked.',
+      },
+      {
+        name: 'Save',
+        icon: 'layers',
+        technology: 'EF Core',
+        heading: 'Commit or report a conflict.',
+        description:
+          'The transaction protects the booking. Version checks on edits prevent stale writes. TanStack Query refetches the schedule.',
+      },
+    ],
     decisions: [
       {
         area: 'Server state',
@@ -192,76 +295,143 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: 'claim-denial-helper',
-    name: 'Claim Denial Helper',
-    tagline: 'Medicare claim denial review tool',
+    id: 'lineform',
+    name: 'Lineform',
+    tagline: 'Data engineering & ML',
+    problem:
+      'Sports analysts comparing a forecast to market odds need to know that both refer to the same event and that the forecast existed before play began.',
+    constraints:
+      'Feeds disagree on names and timestamps. A late result can leak into a backtest, and a large report can exhaust the API host’s memory.',
+    implementation:
+      'I separated scheduled Python jobs from the request path. FastAPI serves stored analysis to React, so opening a game doesn’t have to rebuild a report.',
+    test: 'I set the evaluation rules before reading the holdout data. A separate 30-question suite checks whether Ask Lineform calls the right tools and grounds its numbers in their results.',
+    stat: { value: '12,068', label: 'held-out tennis matches' },
+    takeaway: 'A failed holdout test changed what shipped. Soccer shows market odds without a model forecast.',
+    result:
+      'The tennis holdout included 12,068 ATP and WTA matches from 2023 to 2025. The soccer team-strength model failed its release test, so the public soccer view shows market odds only.',
+    tradeoff:
+      'Batching fixed a timeout, but scheduled reports can lag behind a changing feed. A daily freshness check helps surface missing updates.',
+    next: 'I’d show the age of each input beside the comparison so a reader can tell when two sources updated at different times.',
     summary:
-      'A review tool built to help billing staff decide whether to correct a denied Medicare claim, gather documentation, or appeal. It shows the policy and record evidence behind each decision and drafts an appeal for a person to review.',
-    role: 'Independent project · synthetic data only',
-    technologies: ['Next.js', 'React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
-    liveUrl: 'https://claim-denial-helper.vercel.app/',
-    sourceUrl: 'https://github.com/Dayshawn21/claim-denial-helper',
-    liveNote: 'The public demo replays saved runs, each labeled with its model, effort, and cost. Nothing in it calls the model.',
-    thumbnail: { src: '/thumb-claim-denial-helper.jpg', smallSrc: '/thumb-claim-denial-helper-640.jpg', width: 920, height: 590 },
-    caseStudyIntroduction: 'Every patient and case is synthetic, and the scope is one payer and one coverage policy. These are a few of the decisions behind the app.',
+      'I built a pipeline that matches records across 8+ sports data providers so analysts can compare model forecasts with market odds and actual results.',
+    role: 'Independent full-stack development',
+    technologies: ['React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
+    liveUrl: 'https://sportapp-web-7v3r.onrender.com/#/',
+    sourceUrl: 'https://github.com/Dayshawn21/Sports-Baseline',
+    explanationUrl: 'https://sportapp-web-7v3r.onrender.com/#/how-it-works',
+    thumbnail: { src: '/thumb-lineform.jpg', smallSrc: '/thumb-lineform-640.jpg', width: 920, height: 590 },
+    liveNote:
+      'The live app can take a moment to load. If it’s unavailable, everything on this page still explains how it works.',
     screenshot: {
-      src: '/claim-denial-helper.jpg',
-      mobileSrc: '/claim-denial-helper-mobile.jpg',
-      alt: 'A saved Claim Denial Helper run for a synthetic lumbar injection claim denied CO-50: the decision card shows Appeal as the chosen step out of correct, gather documentation, or appeal, beside a redetermination deadline of January 25, 2027 with each step of the date calculation listed.',
+      src: '/lineform-game.jpg',
+      mobileSrc: '/lineform-game-mobile.jpg',
+      alt: 'Lineform’s NBA game page for San Antonio at Boston: team records and tip-off time, a card marked Market estimate only showing the de-vigged DraftKings price, each team’s average point margin, and a caveat that NBA has no Lineform game model yet.',
+      caption: 'An NBA game page from Lineform’s public app, December 2026.',
       width: 1200,
-      height: 750,
-      mobileWidth: 390,
-      mobileHeight: 640,
+      height: 522,
+      mobileWidth: 780,
+      mobileHeight: 1168,
     },
-    pipeline: [],
+    pipeline: [
+      {
+        name: 'Providers',
+        technology: '8+ feeds',
+        icon: 'layers',
+        heading: 'Start with the source.',
+        description:
+          'Schedules identify the fixtures. Box scores describe what happened. Sportsbook prices provide a benchmark for the models.',
+      },
+      {
+        name: 'Ingestion',
+        technology: 'GitHub Actions',
+        icon: 'calendar',
+        heading: 'Collect on a schedule.',
+        description:
+          'Twenty-five scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, the NHL, and soccer, and a daily check flags any feed that has gone stale.',
+      },
+      {
+        name: 'Normalize',
+        technology: 'Python + PostgreSQL',
+        icon: 'layers',
+        heading: 'Give every source a shared language.',
+        description:
+          'Different providers name the same players, teams, and events differently. Those records are matched to shared identities so the application can compare related information consistently.',
+      },
+      {
+        name: 'Database',
+        technology: 'PostgreSQL',
+        icon: 'layers',
+        heading: 'Store the history.',
+        description:
+          'The schema keeps events, odds and projections under shared identifiers. Alembic tracks changes to the schema.',
+      },
+      {
+        name: 'Model',
+        technology: 'Python + XGBoost',
+        icon: 'model',
+        heading: 'Compare predictions with the market.',
+        description:
+          'Models produce win probabilities and stat projections. Sportsbook odds are adjusted to remove the bookmaker’s margin, including three-way markets with a draw for soccer, creating a fair market probability for comparison.',
+      },
+      {
+        name: 'Evaluate',
+        technology: 'Out-of-sample checks',
+        icon: 'check',
+        heading: 'Let the evidence do the talking.',
+        description:
+          'Predictions are stored before events begin and graded against the results afterward. Out-of-sample and forward checks help keep outcomes from leaking into their own evaluation.',
+      },
+      {
+        name: 'API',
+        technology: 'FastAPI',
+        icon: 'code',
+        heading: 'Serve stored results.',
+        description:
+          'The API exposes event data and available evaluation reports. Upcoming events can appear before a result exists.',
+      },
+      {
+        name: 'Interface',
+        technology: 'FastAPI + React',
+        icon: 'screen',
+        heading: 'Make the system understandable.',
+        description:
+          'A typed API connects the backend to a React interface with TanStack Query caching. Visitors can explore upcoming events, match analysis, and each model’s track record, and save prop lines to a Watchlist that flags when a line moves.',
+      },
+    ],
     decisions: [
       {
-        area: 'Facts in code',
+        area: 'Query performance',
         description:
-          'The model returns an action, the policy criterion, and the record fields it relied on. Code writes every factual sentence from the stored values, and any number or date in the model’s prose that is not among the cited values blocks the draft. The check runs again at approval and at export.',
-        lesson: 'Let the model choose. Let stored data state the facts.',
+          'An endpoint timed out because one query fetched a list and another ran for each item. I replaced that N+1 pattern with batches that fetch related rows together. I also moved heavy report builds into scheduled jobs to stay within a 512 MB host.',
+        lesson: 'A responsive interface starts with understanding what happens behind the API.',
       },
       {
-        area: 'Deadlines',
+        area: 'Data quality',
         description:
-          'The appeal deadline is computed in code from the notice date, the Medicare manual’s 5-day mail presumption and 120-day window, and weekend and federal-holiday rollover. When a date is missing, the app names it instead of guessing.',
-        lesson: 'A date someone will act on should never come from a guess.',
+          'I built the FastAPI backend and a 58-migration PostgreSQL schema alongside the React client. Shared player and event identities make providers comparable, and about 8,700 automated tests run in CI.',
+        lesson: 'Collecting data is only the beginning. Keeping it coherent is part of the product.',
       },
       {
-        area: 'Honest evaluation',
+        area: 'Model evaluation',
         description:
-          'Thirteen labeled synthetic cases were committed before any prompt tuning and run once. The model chose the expected action in 12 and cited all the labeled evidence in 9. The one wrong decision traced to a date conflict in the case data, and it stands as scored. Thirteen cases is a small sample, and it does not measure real denials or whether appeals win.',
-        lesson: 'A small, fixed test set run once says more than a tuned one.',
+          'I validated every model on held-out seasons, including 12,068 tennis matches, under evaluation rules written before the data was read. The app withholds predictions when the evidence does not support them, so soccer shows market odds only. Its team-strength model failed that test, and no predictions are served.',
+        lesson: 'An honest model track record is more useful than an impressive-looking prediction.',
       },
       {
-        area: 'Replay-only demo',
+        area: 'AI assistant',
         description:
-          'A public text box would invite pasted real patient records, and every call costs money. The public build replays saved runs instead; live calls run only locally, behind a flag and a daily spend cap.',
-        lesson: 'The safest public demo is one that cannot receive real data.',
+          'Ask Lineform answers questions about the app’s data in plain English. I wrote its Claude tool loop by hand, and a 30-question evaluation checks that every number in an answer comes from the app’s own data. A pgvector doc search is built and evaluated on its own question set, but is not enabled in the live app.',
+        lesson: 'An assistant is only as trustworthy as the data it is allowed to quote.',
       },
     ],
   },
 ];
 
-export interface SideProject {
-  id: string;
-  name: string;
-  tagline: string;
-  summary: string;
-  technologies: string[];
-  highlights: string[];
-  liveUrl: string;
-  sourceUrl: string;
-  screenshot?: { src: string; alt: string; width: number; height: number };
-  architecture?: { label: string; steps: string[] }[];
-}
-
-export const moreProjects: SideProject[] = [];
-
 export interface Experience {
   employer: string;
   role: string;
   period: string;
+  metrics: [string, string][];
   introduction: string;
   work: {
     name: string;
@@ -274,10 +444,16 @@ export interface Experience {
 export const experience: Experience[] = [
   {
     employer: 'Visualutions',
+    metrics: [
+      ['5 years', 'Healthcare engineering'],
+      ['400+', 'Saber users'],
+      ['50', 'Saber tenants'],
+      ['230+', 'REST endpoints integrated'],
+    ],
     role: 'Front-End Developer',
     period: 'October 2021 – October 2026',
     introduction:
-      'Built enterprise React and TypeScript applications for healthcare analytics, compliance, and practice-management workflows.',
+      'I built React and TypeScript applications for healthcare analytics, compliance and practice management. I worked with customers and backend engineers to define requirements and helped move changes through testing into production.',
     work: [
       {
         name: 'Saber',
@@ -312,34 +488,50 @@ export const experience: Experience[] = [
   },
 ];
 
-export const lineScore = {
-  team: 'Visualutions',
-  period: '2021–26',
-  role: 'Front-end developer',
-  caption: 'Figures from my résumé.',
-  figures: [
-    { value: '30', label: 'Saber modules' },
-    { value: '55+', label: 'Reusable components' },
-    { value: '230+', label: 'API endpoints integrated' },
-    { value: '400+', label: 'Saber users' },
-  ],
-};
+export const processSteps = [
+  {
+    question: 'What must always be true?',
+    story:
+      'For Front Desk Board, “prevent double-booking” had to cover two receptionists seeing the same opening. I turned it into a testable rule. Even if both confirm at the same moment, only one visit can occupy the chair.',
+    link: 'See the concurrency test',
+    href: '/projects/front-desk-board/#evaluation',
+  },
+  {
+    question: 'What did the score miss?',
+    story:
+      'One synthetic claim needed a correction. The model chose correctly, but the screen still displayed an appeal deadline even though the claim had no appeal rights. I changed the deadline logic so the screen and recommendation agree.',
+    link: 'Review the failure cases',
+    href: '/projects/claim-denial-helper/#evaluation',
+  },
+  {
+    question: 'What slows down after release?',
+    story:
+      'When a Lineform endpoint timed out, I traced it to a database query that ran once for every item in a list. I batched those reads and moved heavy report builds into scheduled jobs. I also check daily for feeds that have stopped updating.',
+    link: 'See the query fix',
+    href: '/projects/lineform/#lineform-decision-1',
+  },
+];
 
-export const skillGroups = [
-  {
-    title: 'Interfaces & interaction',
-    skills: ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Redux Toolkit', 'TanStack Query', 'React Router', 'Blazor', 'Fluent UI', 'HTML & SCSS', 'Chart.js', 'Power BI Embedded'],
-  },
-  {
-    title: 'Backend & data',
-    skills: ['Python', 'FastAPI', 'C# / .NET', 'PostgreSQL', 'SQL Server', 'SQLAlchemy', 'Alembic', 'REST APIs', 'SignalR & SSE', 'OAuth 2.0 / OIDC'],
-  },
-  {
-    title: 'Cloud & AI',
-    skills: ['Claude API: tool use, streaming, evals', 'Claude Code', 'AWS Lambda', 'API Gateway', 'DynamoDB', 'S3 & CloudFront', 'IAM', 'CloudWatch'],
-  },
-  {
-    title: 'Testing & delivery',
-    skills: ['Playwright', 'Vitest', 'React Testing Library', 'Pytest', 'GitHub Actions', 'Azure DevOps', 'Vite', 'Git'],
-  },
+export const skills = [
+  ['Frontend engineering', 'React, TypeScript, JavaScript, Blazor, Redux Toolkit', 'Next.js, TanStack Query'],
+  [
+    'Backend and APIs',
+    'REST API integration, C#, OIDC, SignalR',
+    'Python, FastAPI, SQLAlchemy, ASP.NET Core, Entity Framework Core',
+  ],
+  [
+    'AI and machine learning',
+    '',
+    'Claude API, tool calling, structured outputs, human review, AI evaluations, XGBoost',
+  ],
+  [
+    'Data engineering',
+    'Reporting, data validation, streaming exports',
+    'PostgreSQL, scheduled pipelines, normalization, entity resolution, model evaluation',
+  ],
+  [
+    'Cloud and delivery',
+    'Azure DevOps, Azure App Service setup, automated integration and end-to-end tests',
+    'AWS, GitHub Actions, CI/CD, Playwright, deployment and feed monitoring',
+  ],
 ];
