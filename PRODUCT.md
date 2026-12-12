@@ -9,7 +9,7 @@ web
 Delegated by the user, then confirmed in the implementation plan: React, TypeScript, Vite, semantic HTML and custom CSS. Static deployment; no backend or contact form service.
 
 ## Users
-Recruiters and engineering hiring managers evaluating Dayshawn for forward deployed, AI solutions, applied AI, full-stack and implementation engineering opportunities.
+Recruiters and engineering hiring managers evaluating Dayshawn for full-stack, forward deployed and AI engineering opportunities in any industry. Healthcare is his deepest experience, not the limit of his search.
 
 ## Product Purpose
 Make Dayshawn's engineering experience and independent full-stack work easy to evaluate. Success means visitors understand his strengths, explore the case studies, download his resume, and contact him.

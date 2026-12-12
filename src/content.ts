@@ -8,7 +8,7 @@ export const profile = {
   location: 'Houston, Texas',
   year: 2026,
   introduction:
-    'At Visualutions I was the sole front-end developer on a 30-module analytics application used by 400+ people. In my own projects I also build the API, the data pipeline and the evaluation.',
+    'I spent five years at Visualutions, where I owned the front end of a 30-module healthcare analytics application used by 400+ people. In my own projects I build the full stack, from APIs and data pipelines to AI features and their evaluations.',
 };
 
 export type PipelineIcon = 'code' | 'calendar' | 'layers' | 'model' | 'check' | 'screen';
@@ -451,7 +451,7 @@ export const experience: Experience[] = [
       ['230+', 'REST endpoints integrated'],
     ],
     role: 'Front-End Developer',
-    period: 'October 2021 – October 2026',
+    period: 'November 2021 – October 2026',
     introduction:
       'I built React and TypeScript applications for healthcare analytics, compliance and practice management. I worked with customers and backend engineers to define requirements and helped move changes through testing into production.',
     work: [
@@ -460,7 +460,7 @@ export const experience: Experience[] = [
         context: 'Healthcare analytics & compliance',
         technologies: 'React / TypeScript',
         highlights: [
-          'Sole front-end developer, alongside one backend developer, on a 30-module application serving 400+ users across 50 tenants. I owned the front-end architecture, conventions, code-quality standards, and end-to-end and integration tests.',
+          'Owned the front end of a 30-module application serving 400+ users across 50 tenants, working with one backend developer. I set the architecture, conventions and code-quality standards, and wrote the end-to-end and integration tests.',
           'Built 55+ reusable UI components and an 18-rule validation framework shared by all 30 modules, and integrated 230+ REST API endpoints behind OIDC single sign-on.',
           'Implemented permission-driven navigation for 50+ access controls, live progress updates with SignalR and Redux, and streaming exports so 100K+ row reports download without overloading browser memory.',
         ],

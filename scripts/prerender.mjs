@@ -44,8 +44,8 @@ try {
       .replace('<div id="root"></div>', () => `<div id="root">${render(slug)}</div>`);
     const svg = slug
       ? template
-          .replace('Forward Deployed &amp;', escapeHtml(title))
-          .replace('>Applied AI Engineering<', '>Engineering case study<')
+          .replace('Full-Stack, Forward', escapeHtml(title))
+          .replace('>Deployed &amp; AI Engineer<', '>Engineering case study<')
       : template;
     const png = new Resvg(svg, { font: { fontFiles, loadSystemFonts: false } }).render().asPng();
     await mkdir(`dist${path}`, { recursive: true });

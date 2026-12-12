@@ -130,10 +130,10 @@ function Hero() {
           Software engineer <span>/</span> {profile.location}
         </p>
         <h1 id="headline">
-          Five years of healthcare frontends. Now I build AI features and check their work.
+          I turn complicated workflows into software people use.
         </h1>
         <p className="intro">{profile.introduction}</p>
-        <p className="seeking">Open to forward deployed and applied AI engineering roles, onsite or remote.</p>
+        <p className="seeking">Open to full-stack, forward deployed and AI engineering roles, onsite or remote.</p>
         <div className="actions">
           <a className="button primary" href="#work">
             See the projects <Icon name="arrow-down" />
@@ -289,7 +289,7 @@ function Background() {
               engineering team.
             </p>
             <p>
-              That’s why I’m moving toward forward deployed engineering. In my independent work, I’ve gone
+              That’s why I’m looking at full-stack, forward deployed and AI engineering roles in any industry. In my independent work, I’ve gone
               deeper into APIs, data pipelines and AI evaluation so I can follow a problem from the first
               conversation through deployment.
             </p>
@@ -495,7 +495,7 @@ export default function App({ slug }: { slug?: string }) {
             </div>
             <div>
               <p>
-                I’m open to forward deployed and applied AI engineering roles, onsite or remote.
+                I’m open to full-stack, forward deployed and AI engineering roles, onsite or remote.
               </p>
               <div className="links">
                 <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
