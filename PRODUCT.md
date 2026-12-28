@@ -21,7 +21,7 @@ Software engineer with strong professional frontend experience and independent f
 Job search. Visitors may scan on phones or desktops and may arrive while the external Lineform demo is unavailable.
 
 ## Capabilities and Constraints
-A responsive homepage features Claim Denial Helper, Front Desk Board and Lineform in that order. Each has a dedicated case study. Restaurant Delivery Credit Tracker stays in discovery until evidence supports a change. Keep synthetic data, replay demos and unvalidated plans clearly identified. Exclude all projects from the old portfolio. Use factual, resume-backed employment summaries without internal screenshots or source code. Link to Lineform rather than embedding it. Screenshots of Lineform's public How it works page and of a game page's header and market-estimate card are allowed; do not show slate, pick, prop-gap, or expected-value screens, which read as profitability claims. Keep the original resume unchanged.
+A responsive homepage features Claim Denial Helper, Front Desk Board, Lineform and Bug Triage Agent in that order. Each has a dedicated case study. Restaurant Delivery Credit Tracker stays in discovery until evidence supports a change. Keep synthetic data, replay demos and unvalidated plans clearly identified. Exclude all projects from the old portfolio. Use factual, resume-backed employment summaries without internal screenshots or source code. Link to Lineform rather than embedding it. Screenshots of Lineform's public How it works page and of a game page's header and market-estimate card are allowed; do not show slate, pick, prop-gap, or expected-value screens, which read as profitability claims. Keep the original resume unchanged.
 
 ## Brand Commitments
 Use restrained light and dark palettes, self-hosted Archivo, a linked Claim Denial Helper decision and authentic project screenshots. Separate verified results from proposed improvements.
@@ -31,6 +31,7 @@ Use restrained light and dark palettes, self-hosted Archivo, a linked Claim Deni
 - Current Lineform explanation: https://sportapp-web-7v3r.onrender.com/#/how-it-works (public JavaScript inspected October 16, 2026).
 - Lineform demo: https://sportapp-web-7v3r.onrender.com/#/.
 - Public repository: https://github.com/Dayshawn21/Sports-Baseline (replaced TennisPredictor on November 4, 2026); its README covers the same live app under the name Lineform. Repository may lag the deployed version.
+- Bug Triage Agent: https://github.com/Dayshawn21/triage-agent and its public demo at https://triage-review.onrender.com/ (both inspected December 28, 2026).
 - GitHub: https://github.com/Dayshawn21.
 - LinkedIn: https://linkedin.com/in/dayshawn-terry.
 - Contact: Dayshawn21@gmail.com.

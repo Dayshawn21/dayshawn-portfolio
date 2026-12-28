@@ -35,7 +35,7 @@ Show the customer problem first. Use real application screens, one headline figu
 
 ## Layout and interaction
 
-Use a centered 1200px container. Pair the headline with a list of the three projects, each showing one figure, its finding and a link to the case study. On smaller screens stack the list below the introduction and collapse navigation behind a menu. Set headings and figures in Archivo at 116% width; body copy stays at normal width. Figures are blue with tabular numerals. Follow system color preference until a visitor chooses a theme.
+Use a centered 1200px container. Pair the headline with a list of the four projects, each showing one figure, its finding and a link to the case study. On smaller screens stack the list below the introduction and collapse navigation behind a menu. Set headings and figures in Archivo at 116% width; body copy stays at normal width. Figures are blue with tabular numerals. Follow system color preference until a visitor chooses a theme.
 
 Alternate full-width showcases on desktop. Use unframed screenshots, three short method stories in About and a row of verified employment figures. Keep project pages within 900px with prose limited to 74 characters per line. Native disclosures hold technical decisions. Show the selected stage with a solid blue fill and announce its explanation.
 

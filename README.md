@@ -1,6 +1,6 @@
 # Dayshawn Terry's portfolio
 
-A static React 19, TypeScript and Vite portfolio with self-hosted Archivo. The homepage and three independent engineering case studies ship as prerendered HTML.
+A static React 19, TypeScript and Vite portfolio with self-hosted Archivo. The homepage and four independent engineering case studies ship as prerendered HTML.
 
 ## Run locally
 
@@ -51,6 +51,7 @@ Run `npm run build` and then `npm run test:browser`. Install Chromium once with 
 
 - [Claim Denial Helper evaluation](https://github.com/Dayshawn21/claim-denial-helper/blob/master/eval/heldout-results.md)
 - [Front Desk Board](https://github.com/Dayshawn21/front-desk-board)
+- [Bug Triage Agent](https://github.com/Dayshawn21/triage-agent), public README and demo inspected December 28, 2026.
 
 - User-supplied Dayshawn Terry CV, approved December 12, 2026.
 - [Lineform explanation](https://sportapp-web-7v3r.onrender.com/#/how-it-works), public deployed copy inspected October 16, 2026.

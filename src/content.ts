@@ -425,6 +425,121 @@ export const projects: Project[] = [
       },
     ],
   },
+  {
+    id: 'triage-agent',
+    name: 'Bug Triage Agent',
+    tagline: 'AI agents & operations',
+    problem:
+      'Someone has to read every bug report and decide what kind of ticket it is, how urgent it is and who should own it. Vague reports and duplicates slow that down.',
+    constraints:
+      'This is a practice project, and I wrote all the sample and test tickets myself. A person has to confirm or correct each answer. A failed run must not lose a ticket or look like a success.',
+    implementation:
+      'A React form sends tickets to a FastAPI service, which stores them in PostgreSQL. A scheduled Python agent sends each open ticket to Claude with my triage rules. Claude’s only tool is a read-only search for duplicates. A supervisor confirms or corrects the answer on a review page.',
+    test: 'I wrote an answer key for my own tickets. It scores type and priority, plus owner and duplicate where they apply. That makes 10 checks for tickets 16 to 18, which were unseen and ran once. Separate automated tests use a fake Claude, and a script breaks the agent in six ways, including a timeout and an outage.',
+    stat: { value: '8/10', label: 'checks correct on unseen tickets' },
+    takeaway:
+      'On three unseen tickets, the agent got 8 of 10 checks right. It missed a duplicate that was worded differently.',
+    result:
+      'The agent scored 90 of 90 across three runs of the ten tickets I used to write the rules. The unseen score of 8 out of 10 is the more honest number, and three tickets is a very small test.',
+    example:
+      'The agent got the type wrong on ticket 16. It also missed that ticket 18 was a duplicate, because the two reports used different words for the same problem.',
+    tradeoff:
+      'I tested an outage with a bad API key. The ticket stayed open and was handled once I restored the key, but the failed run still reported success. Now a run that misses tickets exits with an error, so Kubernetes retries it once and then marks the job failed.',
+    next: 'I’d improve the duplicate search so it can match the same problem described in different words, then score it on a new set of unseen tickets. The API would also need a login before real users could rely on it.',
+    summary:
+      'I built an AI agent that sorts bug reports and feature requests by type, priority and owner. It explains its reasoning, and a person confirms or corrects every answer.',
+    role: 'Independent project · made-up sample tickets',
+    technologies: ['React', 'JavaScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API', 'Docker', 'Kubernetes'],
+    liveUrl: 'https://triage-review.onrender.com/',
+    sourceUrl: 'https://github.com/Dayshawn21/triage-agent',
+    explanationUrl: 'https://github.com/Dayshawn21/triage-agent#how-it-works',
+    liveNote:
+      'The public demo can take about a minute to wake up. Visitors share it and can see each other’s tickets, so leave out anything private.',
+    thumbnail: {
+      src: '/thumb-triage-agent.jpg',
+      smallSrc: '/thumb-triage-agent-640.jpg',
+      width: 920,
+      height: 590,
+    },
+    screenshot: {
+      src: '/triage-agent.jpg',
+      mobileSrc: '/triage-agent-mobile.jpg',
+      alt: 'The review page showing a made-up ticket, New licenses not showing, marked Emergency. Below the report are the agent’s reasoning and its questions for the reporter.',
+      caption: 'A sample ticket in the public demo, December 2026.',
+      width: 1200,
+      height: 750,
+      mobileWidth: 780,
+      mobileHeight: 1280,
+    },
+    pipeline: [
+      {
+        name: 'Submit',
+        icon: 'screen',
+        technology: 'React + FastAPI',
+        heading: 'Save each report once.',
+        description:
+          'The form gives every new ticket its own ID. The database refuses a second ticket with that ID, so sending the form twice saves one report.',
+      },
+      {
+        name: 'Schedule',
+        icon: 'calendar',
+        technology: 'Kubernetes CronJob',
+        heading: 'Start the agent on a timer.',
+        description:
+          'On my laptop, a Kubernetes CronJob starts the agent every 30 minutes during weekday work hours. The public demo uses a Render cron job instead.',
+      },
+      {
+        name: 'Triage',
+        icon: 'model',
+        technology: 'Python + Claude',
+        heading: 'Sort the ticket.',
+        description:
+          'Claude applies my written rules and can search other tickets for duplicates. It can’t change any data.',
+      },
+      {
+        name: 'Checks',
+        icon: 'check',
+        technology: 'Python',
+        heading: 'Reject a bad answer.',
+        description:
+          'Code checks each answer before saving it. If one fails, the agent tells Claude what was wrong and asks again. After two bad answers, the ticket goes to a person.',
+      },
+      {
+        name: 'Review',
+        icon: 'layers',
+        technology: 'React + PostgreSQL',
+        heading: 'Let a person decide.',
+        description:
+          'A supervisor can fix the type, priority or owner before confirming. Later runs can’t overwrite a confirmed answer.',
+      },
+    ],
+    decisions: [
+      {
+        area: 'Failure handling',
+        description:
+          'The agent saves an answer before it marks the ticket done, so a crash between the two leaves the ticket open for the next run. After three failures in a row, it stops calling Claude. The review page warns when a ticket has waited more than 45 minutes during work hours.',
+        lesson: 'A run that misses work but reports success is worse than a crash, because nobody looks.',
+      },
+      {
+        area: 'Triage rules',
+        description:
+          'The rules live in a plain text prompt, and I rerun all the tickets after each change. One new owner rule was too broad and dropped the score from 89 to 84 out of 90. Rewriting it brought the score to 90.',
+        lesson: 'Fixing one ticket can break another, so every rule change needs a full rerun.',
+      },
+      {
+        area: 'Limited access',
+        description:
+          'The agent has one tool, and it only reads. Python writes the results to the database, and only a person can confirm them.',
+        lesson: 'Give an agent the least access that still lets it do the job.',
+      },
+      {
+        area: 'Public demo',
+        description:
+          'The demo has no login, so it limits visitors to 20 tickets a day in total and caps the length of each description. It clears visitor tickets every night and restores the samples.',
+        lesson: 'An open demo needs limits on cost and on what strangers can leave behind.',
+      },
+    ],
+  },
 ];
 
 export interface Experience {
