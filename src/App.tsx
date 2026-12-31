@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { experience, processSteps, profile, projects, skills, type Project } from './content';
+import { trackEvent } from './analytics';
+import {
+  careerTimeline,
+  experience,
+  processSteps,
+  profile,
+  projects,
+  rolePages,
+  skills,
+  type Project,
+  type TailoredPage,
+} from './content';
 import { Icon } from './Icons';
+import { DemoStrip, ShareLinkButton } from './OpenInterview';
 import { useActiveSection } from './useActiveSection';
 
 const navigation = [
@@ -22,16 +34,21 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   );
 }
 
-function Resume({ compact = false }) {
+function Resume({ compact = false, label, source = 'page' }: { compact?: boolean; label?: string; source?: string }) {
   return (
-    <a className={compact ? 'button compact' : 'button'} href={profile.resume} download>
+    <a
+      className={compact ? 'button compact' : 'button'}
+      href={profile.resume}
+      download
+      onClick={() => trackEvent('resume_download', { source })}
+    >
       <Icon name="download" />
-      {compact ? 'Resume' : 'Download Resume'}
+      {label ?? (compact ? 'Resume' : 'Download Resume')}
     </a>
   );
 }
 
-function Header({ study }: { study: boolean }) {
+function Header({ subpage }: { subpage: boolean }) {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const section = useActiveSection(sections, header);
@@ -68,7 +85,7 @@ function Header({ study }: { study: boolean }) {
       document.removeEventListener('pointerdown', closeOutside);
     };
   }, [open]);
-  const home = study ? '/' : '';
+  const home = subpage ? '/' : '';
   return (
     <header ref={header}>
       <div className="wrap bar">
@@ -98,7 +115,7 @@ function Header({ study }: { study: boolean }) {
             <a
               key={id}
               href={`${home}#${id}`}
-              aria-current={(study ? id === 'work' : (section ?? 'top') === id) ? 'location' : undefined}
+              aria-current={(subpage ? id === 'work' : (section ?? 'top') === id) ? 'location' : undefined}
               onClick={() => setOpen(false)}
             >
               {label}
@@ -129,19 +146,30 @@ function Hero() {
         <p className="role">
           Software engineer <span>/</span> {profile.location}
         </p>
-        <h1 id="headline">
-          I turn complicated workflows into software people use.
-        </h1>
+        <h1 id="headline">I turn complicated workflows into software people use.</h1>
         <p className="intro">{profile.introduction}</p>
-        <p className="seeking">Open to Full-Stack, Forward Deployed and AI Engineering roles, onsite or remote.</p>
+        <p className="seeking">
+          Open to Full-Stack, Forward Deployed, Front-End and AI Engineering roles, onsite or remote.
+        </p>
         <div className="actions">
-          <a className="button primary" href="#work">
-            See the projects <Icon name="arrow-down" />
+          <a className="button primary" href="#demos">
+            Try the live demos <Icon name="arrow-down" />
+          </a>
+          <a href="#work">
+            See the projects <Icon name="arrow-right" />
           </a>
           <a href="#contact">
             Get in touch <Icon name="arrow-right" />
           </a>
         </div>
+        <nav className="role-links" aria-label="Role-focused views">
+          <span className="role-links-label">Role views:</span>
+          {rolePages.map(page => (
+            <a key={page.slug} className="pill-link" href={`/for/${page.slug}/`}>
+              {page.navLabel}
+            </a>
+          ))}
+        </nav>
       </div>
       <div className="findings">
         <h2 id="findings-title">What the tests showed</h2>
@@ -171,7 +199,16 @@ function Hero() {
 function ProjectLinks({ project }: { project: Project }) {
   return (
     <>
-      <ExternalLink href={project.liveUrl}>{project.report ? 'Replay demo' : 'Live app'}</ExternalLink>
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent('demo_click', { demo: project.id })}
+      >
+        {project.report ? 'Replay demo' : 'Live app'}
+        <Icon name="arrow-up-right" />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
       {project.sourceUrl && <ExternalLink href={project.sourceUrl}>GitHub</ExternalLink>}
     </>
   );
@@ -279,9 +316,9 @@ function Background() {
           <h2 id="bio">About me</h2>
           <div>
             <p>
-              I’m Dayshawn, a software engineer in Houston. At Visualutions, I joined a dental software team
-              before launch. I gathered requirements from customers and built the reporting screens they’d use
-              to filter records, compare results and export data.
+              I’m Dayshawn, a software engineer in Houston. At Visualutions, I joined the VisDental team
+              before launch, participating in analyst-led customer calls and building the reporting screens
+              staff used to filter records, compare results and export data.
             </p>
             <p>
               My favorite part was working out what someone meant when they asked for a change. I like being
@@ -289,12 +326,29 @@ function Background() {
               engineering team.
             </p>
             <p>
-              That’s why I’m looking at Full-Stack, Forward Deployed and AI Engineering roles in any industry. In my independent work, I’ve gone
-              deeper into APIs, data pipelines and AI evaluation so I can follow a problem from the first
-              conversation through deployment.
+              That’s why I’m looking at Full-Stack, Forward Deployed, Front-End and AI Engineering roles in
+              any industry. In my independent work, I’ve gone deeper into APIs, data pipelines and AI
+              evaluation so I can follow a problem from the first conversation through deployment.
             </p>
-            <p>B.A. in Computer Investigation and Criminal Justice, St. Ambrose University</p>
+            <p className="education">
+              <strong>Education:</strong> B.A., Computer Investigation and Criminal Justice, St. Ambrose
+              University, 2012, including nine computer science courses.
+            </p>
           </div>
+        </div>
+        <div className="split method">
+          <h3>Career path</h3>
+          <ol className="timeline">
+            {careerTimeline.map(item => (
+              <li key={item.year}>
+                <span className="timeline-year">{item.year}</span>
+                <div>
+                  <strong className="lesson">{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
         <div className="split method">
           <h3>How I work</h3>
@@ -329,10 +383,10 @@ function Background() {
             ))}
           </tbody>
         </table>
-        <p>
-          Currently exploring retrieval-augmented generation with embeddings and pgvector search in a local
-          Lineform experiment. I’m also doing customer discovery for a restaurant delivery credit tracker. It
-          is a synthetic-data prototype that no business has validated or piloted.
+        <p className="rd-note">
+          <strong>Active R&amp;D:</strong> Prototyping retrieval-augmented generation with embeddings and
+          pgvector search in a local Lineform experiment, and conducting early customer discovery on a
+          synthetic-data restaurant delivery credit tracker prototype.
         </p>
       </section>
     </>
@@ -445,14 +499,113 @@ function Study({ project }: { project: Project }) {
   );
 }
 
-export default function App({ slug }: { slug?: string }) {
+function TailoredPageView({ page }: { page: TailoredPage }) {
+  const startProject = projects.find(p => p.id === page.startHereSlug) ?? projects[0];
+  const otherProjects = projects.filter(p => p.id !== startProject.id);
+
+  return (
+    <article className="study wrap tailored-page">
+      <div className="tailored-nav">
+        <a href="/">← Full portfolio</a>
+        <nav className="role-links" aria-label="Switch role view">
+          {rolePages.map(item => (
+            <a
+              key={item.slug}
+              className="pill-link"
+              href={`/for/${item.slug}/`}
+              aria-current={item.slug === page.slug ? 'page' : undefined}
+            >
+              {item.navLabel}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <p className="role">{page.eyebrow}</p>
+      <h1>{page.title}</h1>
+      <p className="intro">{page.intro}</p>
+      <p className="seeking">{page.seeking}</p>
+
+      <div className="actions">
+        <Resume source={`role-${page.slug}`} />
+        <a
+          className="button primary"
+          href={`mailto:${profile.email}`}
+          onClick={() => trackEvent('contact_click', { source: `role-${page.slug}` })}
+        >
+          <Icon name="mail" />
+          Email {profile.email}
+        </a>
+        <ShareLinkButton path={`/for/${page.slug}/`} intro={page.shareIntro} target={`role-${page.slug}`} />
+      </div>
+
+      <h2>Relevant skills</h2>
+      <ul className="focus-tags" aria-label={`Highlighted skills for ${page.navLabel}`}>
+        {page.focusSkills.map(skill => (
+          <li key={skill}>{skill}</li>
+        ))}
+      </ul>
+
+      <h2>Highlights</h2>
+      <ul>
+        {page.highlights.map(item => (
+          <li key={item.text}>
+            <strong>{item.kind}:</strong> {item.text}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Start with this project</h2>
+      <section className="oi-card tailored-featured">
+        <p className="role">
+          {startProject.tagline} <span>/</span> {startProject.role}
+        </p>
+        <h3>
+          <a href={`/projects/${startProject.id}/`}>{startProject.name}</a>
+        </h3>
+        <p>{page.startHereReason}</p>
+        <p className="finding">{startProject.takeaway}</p>
+        <div className="links">
+          <a href={`/projects/${startProject.id}/`}>
+            Case study <Icon name="arrow-right" />
+          </a>
+          <ProjectLinks project={startProject} />
+        </div>
+      </section>
+
+      <h2>More projects</h2>
+      <div className="tailored-grid">
+        {otherProjects.map(project => (
+          <section className="oi-card" key={project.id}>
+            <p className="role">{project.tagline}</p>
+            <h3>
+              <a href={`/projects/${project.id}/`}>{project.name}</a>
+            </h3>
+            <p>{project.summary}</p>
+            <div className="links">
+              <a href={`/projects/${project.id}/`}>
+                Case study <Icon name="arrow-right" />
+              </a>
+              <ProjectLinks project={project} />
+            </div>
+          </section>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+export default function App({ slug, roleSlug }: { slug?: string; roleSlug?: string }) {
   const project = projects.find(item => item.id === slug);
+  const rolePage = rolePages.find(item => item.slug === roleSlug);
+
   useEffect(() => {
     if (project) {
       const decision = document.getElementById(location.hash.slice(1));
       if (decision instanceof HTMLDetailsElement) decision.open = true;
       return;
     }
+    if (rolePage) return;
     function legacyLink() {
       const hash = location.hash.slice(1);
       const target = projects.find(
@@ -466,20 +619,26 @@ export default function App({ slug }: { slug?: string }) {
     legacyLink();
     window.addEventListener('hashchange', legacyLink);
     return () => window.removeEventListener('hashchange', legacyLink);
-  }, [project]);
+  }, [project, rolePage]);
+
+  const isSubpage = Boolean(project || rolePage);
+
   return (
     <>
       <div id="top" />
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header study={!!project} />
+      <Header subpage={isSubpage} />
       <main id="main" tabIndex={-1}>
         {project ? (
           <Study project={project} />
+        ) : rolePage ? (
+          <TailoredPageView page={rolePage} />
         ) : (
           <>
             <Hero />
+            <DemoStrip />
             <Projects />
             <Background />
           </>
@@ -488,19 +647,23 @@ export default function App({ slug }: { slug?: string }) {
           <div className="wrap split">
             <div>
               <h2 id="connect">Let’s connect</h2>
-              <a href={`mailto:${profile.email}`}>
+              <a
+                href={`mailto:${profile.email}`}
+                onClick={() => trackEvent('contact_click', { source: 'footer' })}
+              >
                 {profile.email}
                 <Icon name="mail" />
               </a>
             </div>
             <div>
               <p>
-                I’m open to Full-Stack, Forward Deployed and AI Engineering roles, onsite or remote.
+                I’m open to Full-Stack, Forward Deployed, Front-End and AI Engineering roles, onsite or
+                remote.
               </p>
               <div className="links">
                 <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
                 <ExternalLink href={profile.github}>GitHub</ExternalLink>
-                <Resume />
+                <Resume source="footer" />
               </div>
             </div>
           </div>

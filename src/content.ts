@@ -8,7 +8,9 @@ export const profile = {
   location: 'Houston, Texas',
   year: 2026,
   introduction:
-    'I spent five years at Visualutions, where I owned the front end of a 30-module healthcare analytics application used by 400+ people. In my own projects I build the full stack, from APIs and data pipelines to AI features and their evaluations.',
+    'I spent five years at Visualutions, where I owned the front end of a 30-module healthcare analytics application used by 400+ people across 50 tenants. In my independent projects I build the full stack, from APIs and data pipelines to AI features and their evaluations.',
+  shareIntro:
+    'Dayshawn Terry — software engineer with 5 years of production React/TypeScript healthcare experience at Visualutions (400+ users, 50 tenants) plus independent full-stack and AI projects with live demos and evaluations:',
 };
 
 export type PipelineIcon = 'code' | 'calendar' | 'layers' | 'model' | 'check' | 'screen';
@@ -70,10 +72,10 @@ export const projects: Project[] = [
       'I used synthetic cases for one payer, Original Medicare, and one coverage policy, L39240, with its billing article A58993. A reviewer needs to trace each recommendation to a specific rule and record field.',
     implementation:
       'The local workflow pairs each record with the policy version in effect on the service date. Claude returns structured references. Python checks those references and renders facts from the record. A person reviews the draft before export.',
-    test: 'I committed the labels before tuning the prompt. On December 9, 2026 I ran the 13 held-out synthetic cases once with Claude Opus 5.5 at high effort. The run cost $0.4879. I scored the action separately from the policy criterion and complete set of required fields.',
-    stat: { value: '9/13', label: 'cases citing all required evidence' },
+    test: 'I committed the labels before tuning the prompt (cases drafted with Claude Code and reviewed by me). On December 9, 2026 I ran the 13 held-out synthetic cases once with Claude Opus 5.5 at high effort. The run cost $0.4879. I scored the action separately from the policy criterion and complete set of required fields.',
+    stat: { value: '12/13', label: 'actions right (9/13 full citations)' },
     takeaway:
-      'On 13 synthetic cases, the model chose the expected action 12 times but cited all required evidence only 9 times.',
+      'On 13 held-out synthetic cases, the model chose the expected action 12 times and cited all required evidence 9 times.',
     result:
       '12 of 13 actions matched the labels. Only 9 of 13 cited all required evidence. This small synthetic sample cannot establish confidence on real denials or measure appeal outcomes.',
     report: 'https://github.com/Dayshawn21/claim-denial-helper/blob/master/eval/heldout-results.md',
@@ -83,8 +85,8 @@ export const projects: Project[] = [
       'The automated scores missed a misleading deadline. HO-12 correctly recommended a correction, yet the screen still showed an appeal date. I suppressed that deadline when the remittance rules out an appeal and made empty fields read “none listed”.',
     next: 'I’d add workflow tests that check the whole screen against the recommended action, then label a separate set before adding another payer.',
     summary:
-      'My AI assistant helps billing staff review synthetic Medicare denials. It shows the evidence behind each recommendation to correct the claim, gather documentation or appeal.',
-    role: 'Independent project · synthetic data only',
+      'My AI assistant (built with Claude Code) helps billing staff review synthetic Medicare denials. It shows the evidence behind each recommendation to correct the claim, gather documentation or appeal.',
+    role: 'Independent project · synthetic data only · built with Claude Code',
     technologies: ['Next.js', 'React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
     liveUrl: 'https://claim-denial-helper.vercel.app/',
     sourceUrl: 'https://github.com/Dayshawn21/claim-denial-helper',
@@ -179,9 +181,9 @@ export const projects: Project[] = [
       'The schedule has to respect practice hours, staff permissions and visit status. Every practice, provider and patient is fictional.',
     implementation:
       'React manages the schedule and form feedback. I directed and reviewed the AI-assisted C# API implementation. The server checks the user’s practice and permissions before writing a change through Entity Framework Core.',
-    test: 'The API suite runs 250 xUnit tests against SQLite and PostgreSQL. A concurrency test sends ten identical requests at once. Playwright and axe cover the interface and both themes.',
-    stat: { value: '1/10', label: 'simultaneous bookings accepted' },
-    takeaway: 'In a test with ten simultaneous requests for the same slot, the API accepted one booking.',
+    test: 'The UI runs 752 unit tests and 98 Playwright tests in CI, and the C#/.NET 10 API runs 319 xUnit tests against SQLite and PostgreSQL. An automated concurrency test sends ten simultaneous requests for the same slot. Playwright and axe cover both themes.',
+    stat: { value: '1/10', label: 'accepted in concurrency test' },
+    takeaway: 'In an automated concurrency test with ten simultaneous requests for the same slot, the API accepted one booking.',
     result:
       'Only one of the competing bookings succeeds in the test. The other requests cannot create duplicate visits.',
     example:
@@ -190,8 +192,8 @@ export const projects: Project[] = [
       'The browser demo is easy to try, but it can only simulate a competing user. The separate API demo exercises server-side rules. The free host uses SQLite, while the AWS setup uses PostgreSQL.',
     next: 'I’d test the recovery step with receptionists. Can they find another chair quickly without having to enter the patient’s details twice?',
     summary:
-      'I built a scheduling board for a fictional dental office. Staff can use AI to fill in a booking, confirm a slot and follow patients from check-in to checkout. The API prevents double-booking.',
-    role: 'Independent project · invented data only',
+      'I built a scheduling board (with Claude Code) for a fictional dental office. Staff can use AI to fill in a booking, confirm a slot and follow patients from check-in to checkout. The API prevents double-booking.',
+    role: 'Independent project · invented data only · built with Claude Code',
     technologies: [
       'React',
       'TypeScript',
@@ -277,13 +279,13 @@ export const projects: Project[] = [
       {
         area: 'C# API',
         description:
-          'An ASP.NET Core API with EF Core enforces the same permissions, workflow steps, and double-booking rules on every request. Each visit carries a version, so a stale save gets a 409, and 250 xUnit tests run against both SQLite and PostgreSQL.',
+          'An ASP.NET Core (.NET 10) API with EF Core enforces the same permissions, workflow steps, and double-booking rules on every request. Each visit carries a version, so a stale save gets a 409, and 319 xUnit tests run against both SQLite and PostgreSQL.',
         lesson: 'Hiding a button is a hint. The server is where a rule actually holds.',
       },
       {
         area: 'AI booking assist',
         description:
-          'Claude turns a typed request into form fields through a server route that keeps the API key off the browser. Picking a time stays deterministic code, a person always books, and an eval measures how accurate the assist is.',
+          'Claude turns a typed request into form fields through a server route that keeps the API key off the browser. Deterministic code picks the open times, a person always books, and the latest run of a 51-case eval got 50 fully correct.',
         lesson: 'Let the model fill in the form. Let code and people make the decisions.',
       },
       {
@@ -303,17 +305,17 @@ export const projects: Project[] = [
     constraints:
       'Feeds disagree on names and timestamps. A late result can leak into a backtest, and a large report can exhaust the API host’s memory.',
     implementation:
-      'I separated scheduled Python jobs from the request path. FastAPI serves stored analysis to React, so opening a game doesn’t have to rebuild a report.',
-    test: 'I set the evaluation rules before reading the holdout data. A separate 30-question suite checks whether Ask Lineform calls the right tools and grounds its numbers in their results.',
-    stat: { value: '12,068', label: 'held-out tennis matches' },
-    takeaway: 'A failed holdout test changed what shipped. Soccer shows market odds without a model forecast.',
+      'I separated 24 scheduled Python jobs from the request path so FastAPI serves stored analysis to React without rebuilding reports. I also built Ask Lineform (with Claude Code) on the Claude API with six tools, input checks, spend caps, and a 30-case eval suite.',
+    test: 'I set the evaluation rules before reading the holdout data. Ask Lineform passed 26 of 30 eval cases on 2026-11-29, checking that it calls the right tools and grounds every number in stored results.',
+    stat: { value: '12,068', label: 'held-out matches · gated soccer' },
+    takeaway: 'Tested 12,068 held-out matches and withheld the soccer model from production after it failed its release gate.',
     result:
       'The tennis holdout included 12,068 ATP and WTA matches from 2023 to 2025. The soccer team-strength model failed its release test, so the public soccer view shows market odds only.',
     tradeoff:
       'Batching fixed a timeout, but scheduled reports can lag behind a changing feed. A daily freshness check helps surface missing updates.',
     next: 'I’d show the age of each input beside the comparison so a reader can tell when two sources updated at different times.',
     summary:
-      'I built a pipeline that matches records across 8+ sports data providers so analysts can compare model forecasts with market odds and actual results.',
+      'A full-stack sports analytics pipeline matching records across 8+ providers, paired with Ask Lineform—a Claude tool-use assistant with SSE streaming, spend limits, and a 30-case eval suite.',
     role: 'Independent full-stack development',
     technologies: ['React', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Claude API'],
     liveUrl: 'https://sportapp-web-7v3r.onrender.com/#/',
@@ -347,7 +349,7 @@ export const projects: Project[] = [
         icon: 'calendar',
         heading: 'Collect on a schedule.',
         description:
-          'Twenty-five scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, the NHL, and soccer, and a daily check flags any feed that has gone stale.',
+          'Twenty-four scheduled GitHub Actions jobs gather schedules, box scores, sportsbook odds, and prop lines from 8+ providers for tennis, the NFL, the NBA, the NHL, and soccer, and a daily check flags any feed that has gone stale.',
       },
       {
         name: 'Normalize',
@@ -402,7 +404,7 @@ export const projects: Project[] = [
       {
         area: 'Query performance',
         description:
-          'An endpoint timed out because one query fetched a list and another ran for each item. I replaced that N+1 pattern with batches that fetch related rows together. I also moved heavy report builds into scheduled jobs to stay within a 512 MB host.',
+          'An endpoint timed out because one query fetched a list and another ran for each item. I replaced that N+1 pattern with batches that fetch related rows together, added a PostgreSQL index (with Claude Code) that cut a read from 7.27 s to 0.07 s without blocking writes, and moved heavy report builds into scheduled jobs to stay within a 512 MB host.',
         lesson: 'A responsive interface starts with understanding what happens behind the API.',
       },
       {
@@ -581,21 +583,22 @@ export const experience: Experience[] = [
         ],
       },
       {
-        name: 'Dental practice platform',
-        context: 'Used by 100+ dental offices',
+        name: 'VisDental',
+        context: 'Dental practice platform · 100+ dental offices',
         technologies: 'React / Redux Toolkit',
         highlights: [
-          'One of four original front-end developers, joining before launch and gathering requirements directly from customers.',
+          'One of four original front-end developers, joining before launch and participating in analyst-led calls with customers.',
+          'Stopped staff overwriting each other’s edits on appointment and patient-record screens by building the front end of a SignalR live-update and conflict-warning fix.',
           'Built report pages with shared filter, table, and CSV export components, plus role-based admin pages for users, locations, providers, fee schedules, and insurance plans.',
           'Built the UI for three federal UDS clinical measures tables and four-payer coordination of benefits, behind a feature flag.',
         ],
       },
       {
         name: 'Beacon',
-        context: 'Practice management',
-        technologies: 'Blazor / C# / .NET',
+        context: 'Practice management · Front-end & back-end',
+        technologies: 'Blazor / C# / .NET / SQL Server',
         highlights: [
-          'Developed a practice-management module within a 15-contributor solution.',
+          'Built both front-end and back-end features for a practice-management module within a 15-contributor solution, working with Entity Framework and SQL Server.',
           'Aligned menu visibility with route authorization, added access-behavior tests, and independently implemented a versioned EDI encoder.',
         ],
       },
@@ -650,3 +653,219 @@ export const skills = [
     'AWS, GitHub Actions, CI/CD, Playwright, deployment and feed monitoring',
   ],
 ];
+
+export type RolePageSlug = 'frontend' | 'full-stack' | 'ai';
+
+export interface TailoredHighlight {
+  kind: 'Production (Visualutions)' | 'Side project';
+  text: string;
+}
+
+export interface TailoredPage {
+  slug: RolePageSlug;
+  navLabel: string;
+  eyebrow: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  intro: string;
+  seeking: string;
+  startHereSlug: string;
+  startHereReason: string;
+  focusSkills: string[];
+  highlights: TailoredHighlight[];
+  shareIntro: string;
+}
+
+export const rolePages: TailoredPage[] = [
+  {
+    slug: 'frontend',
+    navLabel: 'Front-End & Healthcare',
+    eyebrow: 'Front-End & Healthcare Engineering',
+    title: 'Front-end architecture for complex healthcare workflows',
+    metaTitle: 'Front-End & Healthcare Engineering',
+    metaDescription:
+      'Dayshawn Terry — five years building production healthcare software in React and TypeScript at Visualutions (owned Saber’s front-end architecture; one of four original front-end developers on VisDental), paired with accessible full-stack projects.',
+    intro:
+      'I spent five years at Visualutions building healthcare software in React and TypeScript. I owned the front-end architecture of Saber, used by 400+ people across 50 tenants, and was one of four original front-end developers on VisDental, used by 100+ dental offices.',
+    seeking: 'Open to Senior Front-End, UI Architecture, and HealthTech Software Engineer roles, onsite or remote.',
+    startHereSlug: 'front-desk-board',
+    startHereReason:
+      'Start with Front Desk Board (built with Claude Code) to see TanStack Query server state, pure-function scheduling rules, and 752 unit + 98 Playwright tests with axe accessibility checks in CI.',
+    focusSkills: [
+      'React & TypeScript',
+      '55+ shared components',
+      '50+ role-based access controls',
+      'Streaming 100K+ row exports',
+      'SignalR conflict warnings',
+      'Playwright & WCAG AA',
+    ],
+    highlights: [
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Owned the front-end architecture of Saber, a 30-module healthcare analytics and compliance application for 400+ users across 50 tenants.',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Built 55+ shared components and an 18-rule validation framework used by all 30 modules, and integrated 230+ REST API endpoints.',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Built permission admin screens enforcing 50+ access controls, streaming exports for 100K+ row reports, and live progress updates with SignalR and Redux.',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'One of 4 original front-end developers on VisDental (100+ dental offices); built the front end of a SignalR edit-conflict fix, four-payer coordination of benefits, and three federal UDS clinical measures tables.',
+      },
+    ],
+    shareIntro:
+      'Dayshawn Terry — Front-End & Healthcare Software Engineer (5 years production React/TypeScript at Visualutions: owned Saber’s front-end architecture for 400+ users/50 tenants; one of 4 original front-end developers on VisDental for 100+ offices):',
+  },
+  {
+    slug: 'full-stack',
+    navLabel: 'Full-Stack',
+    eyebrow: 'Full-Stack Engineering',
+    title: 'End-to-end delivery from database schema to user interface',
+    metaTitle: 'Full-Stack Engineering',
+    metaDescription:
+      'Dayshawn Terry — five years of production React and TypeScript at Visualutions, including about a year alongside C#/.NET and SQL Server, plus independent projects in FastAPI, PostgreSQL, and ASP.NET Core.',
+    intro:
+      'I have five years of production React and TypeScript at Visualutions, including about a year doing both front-end and back-end work in Blazor, C#/.NET, and SQL Server. In my own projects I build with FastAPI and PostgreSQL, and I directed and reviewed an AI-built ASP.NET Core API.',
+    seeking: 'Open to Full-Stack Software Engineer roles owning features across APIs, databases, and the front end.',
+    startHereSlug: 'front-desk-board',
+    startHereReason:
+      'Start with Front Desk Board (built with Claude Code) to see a React/TypeScript client paired with a C#/.NET 10 API (319 xUnit tests) that accepts one booking in a ten-request concurrency test.',
+    focusSkills: [
+      'React & TypeScript',
+      'C# / ASP.NET Core (.NET 10)',
+      'Python / FastAPI',
+      'PostgreSQL & SQL Server',
+      '230+ REST API integrations',
+      'CI testing & query tuning',
+    ],
+    highlights: [
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Integrated 230+ REST API endpoints across Saber’s 30 modules and built streaming exports for 100K+ row reports.',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Built both front-end and back-end features for a Blazor/C#/.NET practice-management module on Beacon in a 15-contributor solution with Entity Framework and SQL Server (about a year of C#/.NET and SQL Server experience).',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Independently implemented a versioned EDI encoder for healthcare data exchange on Beacon.',
+      },
+      {
+        kind: 'Side project',
+        text: 'Built Front Desk Board’s scheduling UI (with Claude Code) and directed/reviewed its AI-built C#/.NET 10 API (319 xUnit tests), plus Lineform’s FastAPI/PostgreSQL pipeline (24 scheduled jobs, ~8,700 tests).',
+      },
+    ],
+    shareIntro:
+      'Dayshawn Terry — Full-Stack Software Engineer (5 years production React/TypeScript at Visualutions including ~1 year with C#/.NET and SQL Server, plus independent FastAPI, PostgreSQL, and ASP.NET Core projects):',
+  },
+  {
+    slug: 'ai',
+    navLabel: 'AI & Forward Deployed',
+    eyebrow: 'AI & Forward Deployed Engineering',
+    title: 'Grounded AI workflows with evaluations and human review',
+    metaTitle: 'AI & Forward Deployed Engineering',
+    metaDescription:
+      'Dayshawn Terry — five years of healthcare engineering at Visualutions (including joining analyst-led calls with customers) paired with independent Claude API workflows, tool calling, spend caps, and held-out evaluations.',
+    intro:
+      'I have five years of healthcare engineering experience, including joining analyst-led calls with customers, paired with independent Claude API systems built around deterministic verification, spend caps, and held-out evaluations.',
+    seeking: 'Open to AI Engineer and Forward Deployed Software Engineer roles turning messy operational workflows into reliable software.',
+    startHereSlug: 'claim-denial-helper',
+    startHereReason:
+      'Start with Claim Denial Helper (built with Claude Code) to inspect how code verifies every policy citation and date calculation (12 of 13 actions and 9 of 13 full citations on held-out synthetic cases), then explore Ask Lineform (26 of 30 eval cases on 2026-11-29).',
+    focusSkills: [
+      'Claude API & tool calling',
+      'Held-out eval suites',
+      'Deterministic citation checks',
+      'Spend caps & input validation',
+      'Human-in-the-loop review',
+      'Analyst-led customer calls',
+    ],
+    highlights: [
+      {
+        kind: 'Production (Visualutions)',
+        text: 'One of 4 original front-end developers on VisDental (100+ dental offices), joining analyst-led calls with customers.',
+      },
+      {
+        kind: 'Production (Visualutions)',
+        text: 'Owned front-end architecture for Saber (30 modules, 400+ users, 50 tenants) in a regulated PHI environment—never using PHI with AI coding tools.',
+      },
+      {
+        kind: 'Side project',
+        text: 'Built Claim Denial Helper with Claude Code (replayed synthetic Medicare runs, 12 of 13 expected actions and 9 of 13 full evidence citations on held-out cases).',
+      },
+      {
+        kind: 'Side project',
+        text: 'Built Ask Lineform with Claude Code (Claude API assistant with six tools, input checks, spend caps; passed 26 of 30 eval cases on 2026-11-29) and Front Desk Board’s Claude booking assist (50 of 51 eval cases).',
+      },
+    ],
+    shareIntro:
+      'Dayshawn Terry — AI & Forward Deployed Software Engineer (5 years of healthcare engineering at Visualutions, including analyst-led customer calls, plus grounded Claude API workflows with held-out evaluations):',
+  },
+];
+
+export const openInterviewDemos = [
+  {
+    id: 'front-desk-board',
+    eyebrow: 'Live app · fictional office, fake data · built with Claude Code',
+    title: 'Book and move visits on Front Desk Board',
+    description:
+      'Try role-based views, booking validation, and conflict warnings on a fictional dental schedule. In an automated ten-request concurrency test, the C#/.NET 10 API accepted one booking.',
+    actionLabel: 'Open Front Desk Board',
+    actionUrl: 'https://front-desk-board.vercel.app/',
+    studyLabel: 'Read concurrency test',
+    studyHref: '/projects/front-desk-board/#evaluation',
+  },
+  {
+    id: 'claim-denial-helper',
+    eyebrow: 'Replay demo · saved synthetic runs · built with Claude Code',
+    title: 'Inspect saved Claim Denial Helper runs',
+    description:
+      'Step through replayed synthetic Original Medicare (L39240) runs showing the recommended action, policy criterion, and record fields behind each decision (12 of 13 expected actions on held-out cases).',
+    actionLabel: 'Open replay demo',
+    actionUrl: 'https://claim-denial-helper.vercel.app/',
+    studyLabel: 'Inspect held-out eval',
+    studyHref: '/projects/claim-denial-helper/#evaluation',
+  },
+  {
+    id: 'lineform',
+    eyebrow: 'Live app · 8+ data providers',
+    title: 'Explore Lineform and Ask Lineform',
+    description:
+      'Browse stored match analysis, model track records, and Ask Lineform (built with Claude Code)—a Claude API assistant with six tools and spend caps that passed 26 of 30 eval cases on 2026-11-29.',
+    actionLabel: 'Open Lineform',
+    actionUrl: 'https://sportapp-web-7v3r.onrender.com/#/',
+    studyLabel: 'Read query fix & decisions',
+    studyHref: '/projects/lineform/#lineform-decision-1',
+  },
+] as const;
+
+export const careerTimeline = [
+  {
+    year: '2012',
+    title: 'B.A., Computer Investigation and Criminal Justice',
+    detail: 'St. Ambrose University (2012), including nine computer science courses.',
+  },
+  {
+    year: 'Feb 2014 – Oct 2021',
+    title: 'Parole Officer II, Texas Department of Criminal Justice',
+    detail: 'High-stakes judgment, compliance rules, and clear communication under pressure.',
+  },
+  {
+    year: 'Nov 2021 – Oct 2026',
+    title: 'Front-End Developer, Visualutions',
+    detail:
+      'Owned front-end architecture for Saber (30 modules, 400+ users, 50 tenants), joined VisDental before launch (100+ dental offices), and built both front-end and back-end features in Blazor/C#/.NET plus a versioned EDI encoder on Beacon.',
+  },
+  {
+    year: '2026',
+    title: 'Independent Full-Stack & AI Engineering',
+    detail:
+      'Built Front Desk Board (752 unit + 98 Playwright tests; C#/.NET 10 API with 319 xUnit tests), Lineform + Ask Lineform (24 scheduled jobs, ~8,700 tests, 26 of 30 eval cases on 2026-11-29), Claim Denial Helper, and Bug Triage Agent.',
+  },
+] as const;

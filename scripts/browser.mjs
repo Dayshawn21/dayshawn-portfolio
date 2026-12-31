@@ -69,7 +69,7 @@ try {
       }
     }
     await page.getByRole('button', { name: 'Dark mode' }).click();
-    if (slug !== 'home') {
+    if (path.startsWith('/projects/')) {
       for (const stage of await page.locator('.pipeline button').all()) {
         await stage.press('Enter');
         assert.equal(await stage.getAttribute('aria-pressed'), 'true');

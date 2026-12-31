@@ -14,7 +14,9 @@ type IconName =
   | 'download'
   | 'mail'
   | 'code'
-  | 'arrow-up';
+  | 'arrow-up'
+  | 'copy'
+  | 'check-mark';
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -101,6 +103,13 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
         <path d="M8 21h8m-4-4v4M2 7h20" />
       </>
     ),
+    copy: (
+      <>
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </>
+    ),
+    'check-mark': <path d="m5 13 4 4L19 7" />,
   };
   return (
     <svg
