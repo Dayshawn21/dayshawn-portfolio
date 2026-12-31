@@ -570,7 +570,7 @@ export const experience: Experience[] = [
     role: 'Front-End Developer',
     period: 'November 2021 – October 2026',
     introduction:
-      'I built React and TypeScript applications for healthcare analytics, compliance and practice management. I worked with customers and backend engineers to define requirements and helped move changes through testing into production.',
+      'I built React and TypeScript applications for healthcare analytics, compliance and practice management. I designed screens and workflows with analytics staff, joined analyst-led customer calls, worked with backend engineers and helped move changes through testing into production.',
     work: [
       {
         name: 'Saber',
