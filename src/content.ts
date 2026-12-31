@@ -854,7 +854,7 @@ export const careerTimeline = [
   {
     year: 'Feb 2014 – Oct 2021',
     title: 'Parole Officer II, Texas Department of Criminal Justice',
-    detail: 'High-stakes judgment, compliance rules, and clear communication under pressure.',
+    detail: '',
   },
   {
     year: 'Nov 2021 – Oct 2026',

@@ -344,7 +344,7 @@ function Background() {
                 <span className="timeline-year">{item.year}</span>
                 <div>
                   <strong className="lesson">{item.title}</strong>
-                  <p>{item.detail}</p>
+                  {item.detail && <p>{item.detail}</p>}
                 </div>
               </li>
             ))}
